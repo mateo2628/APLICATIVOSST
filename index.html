@@ -1,0 +1,4960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Envía Colvanes - Seguridad y Salud IA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --panel: #ffffff;
+      --panel-soft: #f9fafb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --brand: #d71920;
+      --brand-dark: #941b1f;
+      --brand-soft: #fde7e9;
+      --warning: #4b5563;
+      --info: #6b7280;
+      --danger: #d71920;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --body-fill: #e5e7eb;
+      --body-stroke: #9ca3af;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111827;
+      --panel: #1f2937;
+      --panel-soft: #151c2b;
+      --text: #e5e7eb;
+      --muted: #c7ceda;
+      --border: #374151;
+      --brand: #f04444;
+      --brand-dark: #7f1d1d;
+      --brand-soft: rgba(240, 68, 68, 0.16);
+      --warning: #d1d5db;
+      --info: #9ca3af;
+      --danger: #f87171;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+      --body-fill: #334155;
+      --body-stroke: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    .sidebar {
+      width: 288px;
+      flex: 0 0 288px;
+      display: flex;
+      flex-direction: column;
+      color: #ffffff;
+      background: linear-gradient(180deg, #b91c1c 0%, #4b5563 100%);
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+
+    .brand-block {
+      padding: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 66px;
+      padding: 10px;
+      margin-bottom: 14px;
+      color: #941b1f;
+      background: #ffffff;
+      border-radius: 8px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .logo-box img {
+      display: block;
+      max-width: 185px;
+      width: 100%;
+      height: auto;
+    }
+
+    .brand-title {
+      margin: 0;
+      text-align: center;
+      font-size: 1.25rem;
+      font-style: italic;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .nav {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .sidebar-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border: 0;
+      border-radius: 8px;
+      color: rgba(255, 255, 255, 0.92);
+      background: transparent;
+      text-align: left;
+      font-weight: 700;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .sidebar-btn:hover,
+    .sidebar-btn.active-nav {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .sidebar-btn:active {
+      transform: translateY(1px);
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+      background: var(--bg);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      z-index: 5;
+    }
+
+    .section-title {
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(1.2rem, 2vw, 1.65rem);
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .header-filter-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .select-control,
+    .input-control {
+      height: 40px;
+      min-width: 150px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--panel-soft);
+      outline: none;
+    }
+
+    .select-control:focus,
+    .input-control:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--panel);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .action-btn:active {
+      transform: translateY(1px);
+    }
+
+    .action-btn.primary {
+      color: #ffffff;
+      border-color: var(--brand);
+      background: var(--brand);
+    }
+
+    .action-btn.primary:hover {
+      background: #a8181d;
+    }
+
+    [data-theme="dark"] .action-btn.primary:hover {
+      color: #ffffff;
+      background: #dc2626;
+    }
+
+    .icon-only {
+      width: 42px;
+      padding: 0;
+    }
+
+    .content-scroll {
+      height: 100%;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active-section {
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .dashboard-layout {
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel,
+    .metric-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .panel-kicker {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .data-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .data-toolbar-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 240px;
+    }
+
+    .file-name {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .metric-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 148px;
+      padding: 18px;
+    }
+
+    .metric-card h3 {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      margin: 8px 0 0;
+      color: var(--brand);
+      font-size: clamp(2.5rem, 5vw, 3.6rem);
+      font-weight: 950;
+      line-height: 1;
+    }
+
+    .metric-value.warning {
+      color: var(--warning);
+    }
+
+    .metric-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 650;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.8fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .chart-wrap {
+      position: relative;
+      min-height: 305px;
+    }
+
+    .body-panel {
+      display: grid;
+      grid-template-columns: minmax(190px, 0.8fr) minmax(180px, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+
+    .human-map {
+      width: 100%;
+      max-width: 270px;
+      min-width: 190px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .body-part shape,
+    .body-part circle,
+    .body-part rect,
+    .body-part path,
+    .body-part ellipse {
+      fill: var(--body-fill);
+      stroke: var(--body-stroke);
+      stroke-width: 2;
+      transition: fill 0.2s ease, filter 0.2s ease;
+    }
+
+    .body-part:hover shape,
+    .body-part:hover circle,
+    .body-part:hover rect,
+    .body-part:hover path,
+    .body-part:hover ellipse,
+    .body-part.has-events shape,
+    .body-part.has-events circle,
+    .body-part.has-events rect,
+    .body-part.has-events path,
+    .body-part.has-events ellipse {
+      fill: var(--brand);
+      cursor: pointer;
+      filter: drop-shadow(0 5px 8px rgba(215, 25, 32, 0.2));
+    }
+
+    .badge-bg {
+      fill: var(--danger);
+      stroke: #ffffff;
+      stroke-width: 3;
+    }
+
+    .badge-text {
+      fill: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .body-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .body-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--panel-soft);
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    .body-list-count {
+      min-width: 28px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+      background: var(--brand);
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+      background: var(--panel);
+    }
+
+    th,
+    td {
+      padding: 12px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.88rem;
+    }
+
+    th {
+      color: var(--muted);
+      background: var(--panel-soft);
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    td {
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    tbody tr:hover {
+      background: var(--brand-soft);
+    }
+
+    .empty-cell {
+      height: 96px;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .docs-grid,
+    .pve-grid,
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .info-tile {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .info-tile.blue {
+      border-left-color: var(--info);
+    }
+
+    .info-tile.orange {
+      border-left-color: var(--warning);
+    }
+
+    .info-tile h3,
+    .info-tile h4 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 850;
+    }
+
+    .info-tile p,
+    .info-tile li {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .contact-row:last-child {
+      border-bottom: 0;
+    }
+
+    .contact-ext {
+      color: var(--brand);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .assistant-section {
+      display: grid;
+      grid-template-columns: minmax(230px, 0.6fr) minmax(300px, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .assistant-preview {
+      display: grid;
+      place-items: center;
+      min-height: 310px;
+      border-radius: 8px;
+      color: #ffffff;
+      background: linear-gradient(145deg, #941b1f, #d71920);
+      box-shadow: var(--shadow);
+    }
+
+    .assistant-figure {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .assistant-figure .fa-robot {
+      font-size: 76px;
+    }
+
+    .assistant-figure .fa-helmet-safety {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      color: #f3f4f6;
+      font-size: 58px;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.24));
+    }
+
+    .question-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .question-btn {
+      min-height: 64px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--panel-soft);
+      text-align: left;
+      font-weight: 800;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+
+    .question-btn:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 220px;
+    }
+
+    .link-card .input-control {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .link-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .link-actions .action-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 0.86rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .form-field .input-control,
+    .form-field .select-control {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .textarea-control {
+      width: 100%;
+      min-height: 108px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--panel-soft);
+      resize: vertical;
+      outline: none;
+    }
+
+    .textarea-control:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    .photo-preview {
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      background: var(--panel-soft);
+      overflow: hidden;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .photo-preview img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .report-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .report-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 150px;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-soft);
+    }
+
+    .report-card.full-width {
+      grid-template-columns: 1fr;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .summary-box {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-soft);
+    }
+
+    .summary-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .summary-box strong {
+      display: block;
+      margin-top: 6px;
+      color: var(--brand);
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .report-narrative {
+      display: grid;
+      gap: 10px;
+      color: var(--text);
+      line-height: 1.65;
+      font-weight: 650;
+    }
+
+    .qr-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.8fr) minmax(260px, 0.55fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .qr-box {
+      display: grid;
+      place-items: center;
+      min-height: 260px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-soft);
+    }
+
+    .qr-box canvas,
+    .qr-box img {
+      max-width: 220px;
+      width: 100%;
+      height: auto;
+      padding: 10px;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .report-card h4 {
+      margin: 0 0 6px;
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .report-card p {
+      margin: 5px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .report-photo {
+      width: 150px;
+      height: 120px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .report-photo.empty {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      min-height: 28px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .status-pill.risk-low {
+      color: #166534;
+      background: #dcfce7;
+    }
+
+    .status-pill.risk-medium {
+      color: #92400e;
+      background: #fef3c7;
+    }
+
+    .status-pill.risk-high,
+    .status-pill.overdue {
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .signature-pad {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--panel-soft);
+    }
+
+    .signature-pad canvas {
+      width: 100%;
+      height: 150px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .evidence-grid img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .assistant-widget {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .assistant-robot {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      border: 0;
+      border-radius: 50%;
+      color: #ffffff;
+      background: linear-gradient(145deg, #941b1f, #d71920);
+      box-shadow: 0 18px 36px rgba(127, 29, 29, 0.32);
+      cursor: pointer;
+    }
+
+    .assistant-robot .fa-robot {
+      margin-top: 10px;
+      font-size: 34px;
+    }
+
+    .assistant-robot .fa-helmet-safety {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      color: #f3f4f6;
+      font-size: 34px;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
+    }
+
+    .chat-panel {
+      width: min(390px, calc(100vw - 120px));
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.26);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      color: #ffffff;
+      background: var(--brand-dark);
+    }
+
+    .chat-header strong {
+      display: block;
+      font-size: 0.98rem;
+      line-height: 1.2;
+    }
+
+    .chat-close {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 260px;
+      padding: 14px;
+      overflow-y: auto;
+      background: var(--panel-soft);
+    }
+
+    .bubble {
+      max-width: 86%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .bubble.bot {
+      align-self: flex-start;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--panel);
+    }
+
+    .bubble.user {
+      align-self: flex-end;
+      color: #ffffff;
+      background: var(--brand);
+    }
+
+    .chat-questions {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .chat-questions .question-btn {
+      min-height: unset;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 70;
+      max-width: min(520px, calc(100vw - 32px));
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: #ffffff;
+      background: #0f172a;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+      font-weight: 800;
+      transform: translateX(-50%);
+    }
+
+    [data-theme="dark"] .toast {
+      color: #ffffff;
+      background: #b91c1c;
+    }
+
+    .pdf-mode,
+    .pdf-mode body {
+      overflow: visible !important;
+    }
+
+    .pdf-mode .main-area,
+    .pdf-mode .content-scroll {
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    .pdf-mode .assistant-widget,
+    .pdf-mode .toast {
+      display: none !important;
+    }
+
+    @media (max-width: 1120px) {
+      .analysis-grid,
+      .assistant-section {
+        grid-template-columns: 1fr;
+      }
+
+      .body-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        overflow: auto;
+      }
+
+      .app-shell {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex: none;
+      }
+
+      .brand-block {
+        padding: 16px;
+      }
+
+      .nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 12px;
+      }
+
+      .sidebar-btn {
+        margin: 0;
+      }
+
+      .main-area {
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .header-actions {
+        justify-content: flex-start;
+      }
+
+      .content-scroll {
+        height: auto;
+        padding: 16px;
+        overflow: visible;
+      }
+
+      .metric-grid,
+      .docs-grid,
+      .pve-grid,
+      .contacts-grid,
+      .form-grid,
+      .summary-grid,
+      .qr-layout,
+      .question-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-field.full {
+        grid-column: auto;
+      }
+
+      .report-card {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .report-photo {
+        width: 100%;
+        height: 190px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .nav {
+        grid-template-columns: 1fr;
+      }
+
+      .select-control,
+      .action-btn {
+        width: 100%;
+      }
+
+      .header-actions,
+      .toolbar-actions {
+        width: 100%;
+      }
+
+      .assistant-widget {
+        right: 14px;
+        bottom: 14px;
+      }
+
+      .chat-panel {
+        position: fixed;
+        right: 14px;
+        bottom: 100px;
+        width: calc(100vw - 28px);
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="logo-box">
+          <img src="https://envia.co/images/header_logo.png" alt="Logo Envía Colvanes">
+        </div>
+        <h1 class="brand-title">SST OPERATIVO</h1>
+      </div>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <button type="button" onclick="showSection('dashboard')" class="sidebar-btn active-nav" data-nav="dashboard">
+          <i class="fas fa-chart-pie"></i> Análisis Accidentalidad
+        </button>
+        <button type="button" onclick="showSection('reporteInicial')" class="sidebar-btn" data-nav="reporteInicial">
+          <i class="fas fa-clipboard-list"></i> Reporte Inicial AT
+        </button>
+        <button type="button" onclick="showSection('normativa')" class="sidebar-btn" data-nav="normativa">
+          <i class="fas fa-gavel"></i> Documentos Legales
+        </button>
+        <button type="button" onclick="showSection('medicina')" class="sidebar-btn" data-nav="medicina">
+          <i class="fas fa-heartbeat"></i> Medicina Preventiva (PVE)
+        </button>
+        <button type="button" onclick="showSection('pausas')" class="sidebar-btn" data-nav="pausas">
+          <i class="fas fa-person-walking"></i> Pausas Activas
+        </button>
+        <button type="button" onclick="showSection('reportes')" class="sidebar-btn" data-nav="reportes">
+          <i class="fas fa-triangle-exclamation"></i> Actos y Condiciones
+        </button>
+        <button type="button" onclick="showSection('investigacion')" class="sidebar-btn" data-nav="investigacion">
+          <i class="fas fa-magnifying-glass-chart"></i> Investigación AT
+        </button>
+        <button type="button" onclick="showSection('capacitaciones')" class="sidebar-btn" data-nav="capacitaciones">
+          <i class="fas fa-chalkboard-user"></i> Capacitaciones
+        </button>
+        <button type="button" onclick="showSection('vencimientos')" class="sidebar-btn" data-nav="vencimientos">
+          <i class="fas fa-calendar-check"></i> Vencimientos
+        </button>
+        <button type="button" onclick="showSection('roles')" class="sidebar-btn" data-nav="roles">
+          <i class="fas fa-user-shield"></i> Roles
+        </button>
+        <button type="button" onclick="showSection('informeMensual')" class="sidebar-btn" data-nav="informeMensual">
+          <i class="fas fa-file-lines"></i> Informe Mensual
+        </button>
+        <button type="button" onclick="showSection('configuracion')" class="sidebar-btn" data-nav="configuracion">
+          <i class="fas fa-database"></i> Base de Datos y QR
+        </button>
+        <button type="button" onclick="showSection('contactos')" class="sidebar-btn" data-nav="contactos">
+          <i class="fas fa-phone-alt"></i> Contactos Emergencia
+        </button>
+        <button type="button" onclick="openAssistantSection()" class="sidebar-btn" data-nav="chatbot">
+          <i class="fas fa-comment-dots"></i> Tu Asistente Virtual SST
+        </button>
+      </nav>
+    </aside>
+
+    <main class="main-area" id="reportArea">
+      <header class="topbar">
+        <h2 id="sectionTitle" class="section-title">Análisis de Accidentalidad y Ausentismo</h2>
+        <div class="header-actions">
+          <div class="header-filter-group" id="dashboardFilters">
+            <select id="monthFilter" class="select-control" onchange="updateDashboard()">
+              <option value="all">Todos los meses</option>
+            </select>
+            <select id="yearFilter" class="select-control" onchange="updateDashboard()">
+              <option value="all">Todos los años</option>
+            </select>
+            <select id="sedeFilter" class="select-control" onchange="updateDashboard()">
+              <option value="all">Todas las sedes</option>
+            </select>
+            <select id="jefeFilter" class="select-control" onchange="updateDashboard()">
+              <option value="all">Todos los jefes</option>
+            </select>
+            <select id="factorFilter" class="select-control" onchange="updateDashboard()">
+              <option value="all">Todos los riesgos</option>
+            </select>
+            <input id="empresaFilter" class="input-control" type="text" placeholder="Empresa" oninput="updateDashboard()">
+            <input id="cargoFilter" class="input-control" type="text" placeholder="Cargo" oninput="updateDashboard()">
+          </div>
+          <button type="button" class="action-btn" onclick="exportCurrentSectionExcel()">
+            <i class="fas fa-file-excel"></i> Excel
+          </button>
+          <button type="button" class="action-btn" onclick="exportPDF(event)">
+            <i class="fas fa-file-pdf"></i> PDF
+          </button>
+          <button type="button" id="themeToggle" class="action-btn icon-only" onclick="toggleTheme()" aria-label="Cambiar modo claro u oscuro" title="Modo claro/oscuro">
+            <i class="fas fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-scroll">
+        <section id="dashboard" class="section active-section" data-title="Análisis de Accidentalidad y Ausentismo">
+          <div class="dashboard-layout">
+            <div class="panel">
+              <div class="data-toolbar">
+                <div class="data-toolbar-info">
+                  <span class="panel-kicker">Base de datos SST</span>
+                  <strong id="fileStatus" class="file-name">Sin documento cargado</strong>
+                </div>
+                <div class="toolbar-actions">
+                  <label for="sstFile" class="action-btn primary">
+                    <i class="fas fa-file-arrow-up"></i> Cargar base
+                  </label>
+                  <input id="sstFile" class="hidden" type="file" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)">
+                  <button type="button" class="action-btn" onclick="downloadTemplate()">
+                    <i class="fas fa-table"></i> Plantilla CSV
+                  </button>
+                  <button type="button" class="action-btn" onclick="clearData()">
+                    <i class="fas fa-broom"></i> Limpiar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="metric-grid">
+              <div class="metric-card">
+                <h3>Número de Accidentes</h3>
+                <p id="statAccidentes" class="metric-value">0</p>
+                <p id="statAccidentesNote" class="metric-note">Registros filtrados</p>
+              </div>
+              <div class="metric-card">
+                <h3>Días Perdidos / Ausentismo</h3>
+                <p id="statDias" class="metric-value warning">0</p>
+                <p class="metric-note">Suma de días perdidos</p>
+              </div>
+              <div class="metric-card">
+                <h3>Parte del Cuerpo con más Eventos</h3>
+                <p id="statPartePrincipal" class="metric-value">--</p>
+                <p id="statParteNote" class="metric-note">Sin eventos asociados</p>
+              </div>
+            </div>
+
+            <div class="analysis-grid">
+              <div class="panel">
+                <div class="panel-header">
+                  <h3 class="panel-title">Tendencia de accidentalidad</h3>
+                  <span id="chartLabel" class="panel-kicker">Sin datos</span>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="graficoMes"></canvas>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h3 class="panel-title">Mapa Corporal de Accidentes</h3>
+                  <span id="bodyMapTotal" class="panel-kicker">0 eventos</span>
+                </div>
+                <div class="body-panel">
+                  <svg class="human-map" viewBox="0 0 260 420" role="img" aria-label="Mapa corporal de accidentes">
+                    <g class="body-part" data-body-part="cabeza">
+                      <title>Cabeza</title>
+                      <circle cx="130" cy="48" r="32"></circle>
+                    </g>
+                    <g class="body-part" data-body-part="cuello">
+                      <title>Cuello</title>
+                      <rect x="112" y="78" width="36" height="26" rx="10"></rect>
+                    </g>
+                    <g class="body-part" data-body-part="hombro">
+                      <title>Hombros</title>
+                      <path d="M78 116 C92 98 168 98 182 116 L169 143 C153 134 107 134 91 143 Z"></path>
+                    </g>
+                    <g class="body-part" data-body-part="tronco">
+                      <title>Tronco y espalda</title>
+                      <path d="M92 128 C107 116 153 116 168 128 L160 236 C156 253 104 253 100 236 Z"></path>
+                    </g>
+                    <g class="body-part" data-body-part="brazo">
+                      <title>Brazos</title>
+                      <path d="M83 136 L58 220 C54 236 34 231 38 214 L63 130 Z"></path>
+                      <path d="M177 136 L202 220 C206 236 226 231 222 214 L197 130 Z"></path>
+                    </g>
+                    <g class="body-part" data-body-part="mano">
+                      <title>Manos</title>
+                      <ellipse cx="44" cy="236" rx="16" ry="21"></ellipse>
+                      <ellipse cx="216" cy="236" rx="16" ry="21"></ellipse>
+                    </g>
+                    <g class="body-part" data-body-part="pierna">
+                      <title>Piernas</title>
+                      <path d="M104 246 L125 246 L121 345 C120 363 98 363 97 345 Z"></path>
+                      <path d="M135 246 L156 246 L163 345 C164 363 142 363 139 345 Z"></path>
+                    </g>
+                    <g class="body-part" data-body-part="rodilla">
+                      <title>Rodillas</title>
+                      <ellipse cx="110" cy="332" rx="17" ry="14"></ellipse>
+                      <ellipse cx="151" cy="332" rx="17" ry="14"></ellipse>
+                    </g>
+                    <g class="body-part" data-body-part="pie">
+                      <title>Pies</title>
+                      <path d="M94 374 C111 369 126 374 128 390 C111 398 91 397 82 390 C82 382 86 377 94 374 Z"></path>
+                      <path d="M166 374 C149 369 134 374 132 390 C149 398 169 397 178 390 C178 382 174 377 166 374 Z"></path>
+                    </g>
+
+                    <g class="body-badge hidden" data-body-badge="cabeza" transform="translate(175 35)">
+                      <circle class="badge-bg" r="17"></circle>
+                      <text class="badge-text">0</text>
+                    </g>
+                    <g class="body-badge hidden" data-body-badge="cuello" transform="translate(173 90)">
+                      <circle class="badge-bg" r="17"></circle>
+                      <text class="badge-text">0</text>
+                    </g>
+                    <g class="body-badge hidden" data-body-badge="hombro" transform="translate(202 119)">
+                      <circle class="badge-bg" r="17"></circle>
+                      <text class="badge-text">0</text>
+                    </g>
+                    <g class="body-badge hidden" data-body-badge="tronco" transform="translate(182 190)">
+                      <circle class="badge-bg" r="17"></circle>
+                      <text class="badge-text">0</text>
+                    </g>
+                    <g class="body-badge hidden" data-body-badge="brazo" transform="translate(35 170)">
+                      <circle class="badge-bg" r="17"></circle>
+                      <text class="badge-text">0</text>
+                    </g>
+                    <g class="body-badge hidden" data-body-badge="mano" transform="translate(27 252)">
+                      <circle class="badge-bg" r="17"></circle>
+                      <text class="badge-text">0</text>
+                    </g>
+                    <g class="body-badge hidden" data-body-badge="pierna" transform="translate(181 292)">
+                      <circle class="badge-bg" r="17"></circle>
+                      <text class="badge-text">0</text>
+                    </g>
+                    <g class="body-badge hidden" data-body-badge="rodilla" transform="translate(187 333)">
+                      <circle class="badge-bg" r="17"></circle>
+                      <text class="badge-text">0</text>
+                    </g>
+                    <g class="body-badge hidden" data-body-badge="pie" transform="translate(190 386)">
+                      <circle class="badge-bg" r="17"></circle>
+                      <text class="badge-text">0</text>
+                    </g>
+                  </svg>
+                  <div id="bodyList" class="body-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Base cargada</h3>
+                <span id="tableCount" class="panel-kicker">0 registros</span>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="Tabla de accidentalidad y ausentismo">
+                  <thead>
+                    <tr>
+                      <th>Mes</th>
+                      <th>Año</th>
+                      <th>Empresa</th>
+                      <th>Nombre</th>
+                      <th>Identificación</th>
+                      <th>Cargo</th>
+                      <th>Día del accidente</th>
+                      <th>Días perdidos</th>
+                      <th>Jefe</th>
+                      <th>Sede</th>
+                      <th>Factor de riesgo</th>
+                      <th>Parte del cuerpo</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recordsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="reporteInicial" class="section" data-title="Reporte Inicial de Accidente de Trabajo">
+          <div class="dashboard-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Formato inicial AT</span>
+                  <h3 class="panel-title">Datos generales del trabajador</h3>
+                </div>
+                <span id="initialAccidentReportCount" class="status-pill">0 reportes</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="initialCompany">Empresa a la que pertenece</label>
+                  <input id="initialCompany" class="input-control" type="text" placeholder="Nombre de la empresa">
+                </div>
+                <div class="form-field">
+                  <label for="initialFullName">Nombre completo</label>
+                  <input id="initialFullName" class="input-control" type="text" placeholder="Nombre y apellidos">
+                </div>
+                <div class="form-field">
+                  <label for="initialDocument">Documento de identidad</label>
+                  <input id="initialDocument" class="input-control" type="text" placeholder="Número de documento">
+                </div>
+                <div class="form-field">
+                  <label for="initialDocumentPlace">De dónde es la cédula</label>
+                  <input id="initialDocumentPlace" class="input-control" type="text" placeholder="Ciudad o municipio de expedición">
+                </div>
+                <div class="form-field">
+                  <label for="initialPosition">Cargo</label>
+                  <input id="initialPosition" class="input-control" type="text" placeholder="Cargo del trabajador">
+                </div>
+                <div class="form-field">
+                  <label for="initialTenure">Antigüedad en el cargo</label>
+                  <input id="initialTenure" class="input-control" type="text" placeholder="Ej: 2 años, 6 meses">
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Descripción del evento</span>
+                  <h3 class="panel-title">Información inicial del accidente</h3>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="initialOccurrenceDate">Fecha de ocurrencia</label>
+                  <input id="initialOccurrenceDate" class="input-control" type="date">
+                </div>
+                <div class="form-field">
+                  <label for="initialOccurrenceTime">Hora de ocurrencia</label>
+                  <input id="initialOccurrenceTime" class="input-control" type="time">
+                </div>
+                <div class="form-field">
+                  <label for="initialOccurrencePlace">Lugar de ocurrencia</label>
+                  <input id="initialOccurrencePlace" class="input-control" type="text" placeholder="Sede, ruta, bodega o dirección">
+                </div>
+                <div class="form-field">
+                  <label for="initialReportDate">Fecha de reporte</label>
+                  <input id="initialReportDate" class="input-control" type="date">
+                </div>
+                <div class="form-field full">
+                  <label for="initialTask">Tarea que realizaba la persona</label>
+                  <textarea id="initialTask" class="textarea-control" placeholder="Describe la tarea o actividad que estaba realizando"></textarea>
+                </div>
+                <div class="form-field">
+                  <label for="initialPhone">Número celular</label>
+                  <input id="initialPhone" class="input-control" type="tel" placeholder="Ej: 3001234567">
+                </div>
+                <div class="form-field">
+                  <label for="initialAddress">Dirección de residencia</label>
+                  <input id="initialAddress" class="input-control" type="text" placeholder="Dirección completa">
+                </div>
+                <div class="form-field full">
+                  <label for="initialWorkSchedule">Horario de trabajo</label>
+                  <input id="initialWorkSchedule" class="input-control" type="text" placeholder="Ej: 6:00 am a 6:00 pm">
+                </div>
+                <div class="form-field">
+                  <label for="initialRiskLevel">Semáforo de riesgo</label>
+                  <select id="initialRiskLevel" class="select-control">
+                    <option value="Bajo">Bajo</option>
+                    <option value="Medio">Medio</option>
+                    <option value="Alto">Alto</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="initialStatus">Estado de seguimiento</label>
+                  <select id="initialStatus" class="select-control">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En revisión">En revisión</option>
+                    <option value="Cerrado">Cerrado</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="initialCloseResponsible">Responsable de cierre</label>
+                  <input id="initialCloseResponsible" class="input-control" type="text" placeholder="Responsable SST o jefe">
+                </div>
+                <div class="form-field">
+                  <label for="initialCloseDate">Fecha de cierre</label>
+                  <input id="initialCloseDate" class="input-control" type="date">
+                </div>
+                <div class="form-field full">
+                  <label for="initialActionPlan">Plan de acción</label>
+                  <textarea id="initialActionPlan" class="textarea-control" placeholder="Acciones correctivas o preventivas, responsable y plazo"></textarea>
+                </div>
+                <div class="form-field full">
+                  <label>Firma digital del trabajador o jefe</label>
+                  <div class="signature-pad">
+                    <canvas id="initialSignaturePad" width="900" height="180"></canvas>
+                    <button type="button" class="action-btn" onclick="clearSignature('initialSignaturePad')">
+                      <i class="fas fa-eraser"></i> Limpiar firma
+                    </button>
+                  </div>
+                </div>
+                <div class="form-field full">
+                  <div class="toolbar-actions">
+                    <button type="button" class="action-btn primary" onclick="saveInitialAccidentReport()">
+                      <i class="fas fa-floppy-disk"></i> Guardar reporte inicial
+                    </button>
+                    <button type="button" class="action-btn" onclick="resetInitialAccidentForm()">
+                      <i class="fas fa-eraser"></i> Limpiar formato
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Reportes iniciales registrados</h3>
+                <span class="panel-kicker">Accidente de trabajo</span>
+              </div>
+              <div id="initialAccidentReportsList" class="report-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="normativa" class="section" data-title="Documentos Legales SST">
+          <div class="dashboard-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Biblioteca legal</span>
+                  <h3 class="panel-title">Documentos legales con enlace editable</h3>
+                </div>
+              </div>
+              <p class="metric-note">Pega el enlace de cada norma o documento interno, guarda el cambio y luego abre el recurso desde el mismo aplicativo.</p>
+              <div class="form-grid" style="margin-top: 14px;">
+                <div class="form-field">
+                  <label for="customLegalTitle">Nombre de la norma</label>
+                  <input id="customLegalTitle" class="input-control" type="text" placeholder="Ej: Resolución, decreto, procedimiento">
+                </div>
+                <div class="form-field">
+                  <label for="customLegalLink">Link</label>
+                  <input id="customLegalLink" class="input-control" type="url" placeholder="https://...">
+                </div>
+                <div class="form-field full">
+                  <label for="customLegalDescription">Descripción</label>
+                  <textarea id="customLegalDescription" class="textarea-control" placeholder="Resumen corto del documento"></textarea>
+                </div>
+                <div class="form-field full">
+                  <button type="button" class="action-btn primary" onclick="addCustomLegalDoc()">
+                    <i class="fas fa-plus"></i> Agregar norma
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div id="legalDocsGrid" class="docs-grid"></div>
+          </div>
+        </section>
+
+        <section id="medicina" class="section" data-title="Medicina Preventiva (PVE)">
+          <div class="dashboard-layout">
+          <div class="pve-grid">
+            <article class="info-tile">
+              <h4>PVE Biomecánico</h4>
+              <p>Enfoque en cargue, descargue de mercancía, manipulación manual de cargas y posturas prolongadas.</p>
+            </article>
+            <article class="info-tile blue">
+              <h4>PVE Psicosocial</h4>
+              <p>Gestión de fatiga en conductores, presión operativa, pausas activas y acompañamiento psicosocial.</p>
+            </article>
+            <article class="info-tile orange">
+              <h4>PVE Seguridad Vial</h4>
+              <p>Seguimiento a conducción segura, hábitos de descanso, inspección preoperacional y reporte de actos inseguros.</p>
+            </article>
+            <article class="info-tile">
+              <h4>PVE Auditivo y Visual</h4>
+              <p>Controles para exposición a ruido, iluminación, agudeza visual y condiciones de trabajo en ruta o bodega.</p>
+            </article>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Agregar nuevo PVE</h3>
+              <span class="panel-kicker">Editable</span>
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="customPveTitle">Nombre del PVE</label>
+                <input id="customPveTitle" class="input-control" type="text" placeholder="Ej: PVE Cardiovascular">
+              </div>
+              <div class="form-field">
+                <label for="customPveLink">Link de apoyo</label>
+                <input id="customPveLink" class="input-control" type="url" placeholder="https://...">
+              </div>
+              <div class="form-field full">
+                <label for="customPveDescription">Descripción</label>
+                <textarea id="customPveDescription" class="textarea-control" placeholder="Describe enfoque, población y actividades"></textarea>
+              </div>
+              <div class="form-field full">
+                <button type="button" class="action-btn primary" onclick="addCustomPve()">
+                  <i class="fas fa-plus"></i> Agregar PVE
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="customPveGrid" class="pve-grid"></div>
+          </div>
+        </section>
+
+        <section id="pausas" class="section" data-title="Cartilla de Pausas Activas">
+          <div class="dashboard-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Cartilla SST</span>
+                  <h3 class="panel-title">Pausas activas, biomecánicas y mentales</h3>
+                </div>
+              </div>
+              <p class="metric-note">En cada categoría puedes guardar un link propio o usar el botón de búsqueda para encontrar ejercicios y recursos.</p>
+              <div class="form-grid" style="margin-top: 14px;">
+                <div class="form-field">
+                  <label for="customPauseTitle">Tema de pausa</label>
+                  <input id="customPauseTitle" class="input-control" type="text" placeholder="Ej: Pausa visual">
+                </div>
+                <div class="form-field">
+                  <label for="customPauseLink">Link</label>
+                  <input id="customPauseLink" class="input-control" type="url" placeholder="https://...">
+                </div>
+                <div class="form-field full">
+                  <label for="customPauseDescription">Descripción</label>
+                  <textarea id="customPauseDescription" class="textarea-control" placeholder="Describe la rutina o tema"></textarea>
+                </div>
+                <div class="form-field full">
+                  <button type="button" class="action-btn primary" onclick="addCustomPause()">
+                    <i class="fas fa-plus"></i> Agregar tema
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div id="pausesGrid" class="docs-grid"></div>
+          </div>
+        </section>
+
+        <section id="reportes" class="section" data-title="Reporte de Actos y Condiciones Inseguras">
+          <div class="dashboard-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Registro preventivo</span>
+                  <h3 class="panel-title">Reporte de actos y condiciones inseguras</h3>
+                </div>
+                <span id="unsafeReportCount" class="status-pill">0 reportes</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="unsafePerson">Persona que registra</label>
+                  <input id="unsafePerson" class="input-control" type="text" placeholder="Nombre completo">
+                </div>
+                <div class="form-field">
+                  <label for="unsafeType">Qué registra</label>
+                  <select id="unsafeType" class="select-control">
+                    <option value="Acto inseguro">Acto inseguro</option>
+                    <option value="Condición insegura">Condición insegura</option>
+                    <option value="Acto y condición insegura">Acto y condición insegura</option>
+                  </select>
+                </div>
+                <div class="form-field full">
+                  <label for="unsafeDescription">Descripción de lo que sucede</label>
+                  <textarea id="unsafeDescription" class="textarea-control" placeholder="Describe el acto, condición, lugar, equipo o situación observada"></textarea>
+                </div>
+                <div class="form-field full">
+                  <label for="unsafeImprovement">Cómo cree que se puede mejorar</label>
+                  <textarea id="unsafeImprovement" class="textarea-control" placeholder="Escribe la acción sugerida, control o mejora preventiva"></textarea>
+                </div>
+                <div class="form-field">
+                  <label for="unsafeRiskLevel">Semáforo de riesgo</label>
+                  <select id="unsafeRiskLevel" class="select-control">
+                    <option value="Bajo">Bajo</option>
+                    <option value="Medio">Medio</option>
+                    <option value="Alto">Alto</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="unsafeStatus">Estado de seguimiento</label>
+                  <select id="unsafeStatus" class="select-control">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En revisión">En revisión</option>
+                    <option value="Cerrado">Cerrado</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="unsafeCloseResponsible">Responsable de cierre</label>
+                  <input id="unsafeCloseResponsible" class="input-control" type="text" placeholder="Responsable del cierre">
+                </div>
+                <div class="form-field">
+                  <label for="unsafeCloseDate">Fecha de cierre</label>
+                  <input id="unsafeCloseDate" class="input-control" type="date">
+                </div>
+                <div class="form-field full">
+                  <label for="unsafeActionPlan">Plan de acción</label>
+                  <textarea id="unsafeActionPlan" class="textarea-control" placeholder="Acción de control, responsable y fecha compromiso"></textarea>
+                </div>
+                <div class="form-field">
+                  <label for="unsafePhoto">Evidencias fotográficas</label>
+                  <input id="unsafePhoto" class="input-control" type="file" accept="image/*" multiple onchange="handleReportPhoto(event)">
+                </div>
+                <div class="form-field">
+                  <label>Vista previa</label>
+                  <div id="unsafePhotoPreview" class="photo-preview">Sin foto cargada</div>
+                </div>
+                <div class="form-field full">
+                  <label>Firma digital del trabajador o jefe</label>
+                  <div class="signature-pad">
+                    <canvas id="unsafeSignaturePad" width="900" height="180"></canvas>
+                    <button type="button" class="action-btn" onclick="clearSignature('unsafeSignaturePad')">
+                      <i class="fas fa-eraser"></i> Limpiar firma
+                    </button>
+                  </div>
+                </div>
+                <div class="form-field full">
+                  <div class="toolbar-actions">
+                    <button type="button" class="action-btn primary" onclick="saveUnsafeReport()">
+                      <i class="fas fa-floppy-disk"></i> Guardar reporte
+                    </button>
+                    <button type="button" class="action-btn" onclick="resetUnsafeReportForm()">
+                      <i class="fas fa-eraser"></i> Limpiar formulario
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Reportes registrados</h3>
+                <span class="panel-kicker">Actos y condiciones</span>
+              </div>
+              <div id="unsafeReportsList" class="report-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="investigacion" class="section" data-title="Investigación de Accidente de Trabajo">
+          <div class="dashboard-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Investigación AT</span>
+                  <h3 class="panel-title">Causas, acciones correctivas y seguimiento</h3>
+                </div>
+                <span id="investigationCount" class="status-pill">0 investigaciones</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="investigationCase">Accidente o caso</label>
+                  <input id="investigationCase" class="input-control" type="text" placeholder="Nombre, radicado o evento">
+                </div>
+                <div class="form-field">
+                  <label for="investigationRisk">Riesgo</label>
+                  <select id="investigationRisk" class="select-control">
+                    <option value="Bajo">Bajo</option>
+                    <option value="Medio">Medio</option>
+                    <option value="Alto">Alto</option>
+                  </select>
+                </div>
+                <div class="form-field full">
+                  <label for="investigationImmediate">Causas inmediatas</label>
+                  <textarea id="investigationImmediate" class="textarea-control" placeholder="Actos o condiciones subestándar observadas"></textarea>
+                </div>
+                <div class="form-field full">
+                  <label for="investigationBasic">Causas básicas</label>
+                  <textarea id="investigationBasic" class="textarea-control" placeholder="Factores personales, laborales u organizacionales"></textarea>
+                </div>
+                <div class="form-field full">
+                  <label for="investigationActions">Acciones correctivas</label>
+                  <textarea id="investigationActions" class="textarea-control" placeholder="Acciones, responsables y fechas"></textarea>
+                </div>
+                <div class="form-field">
+                  <label for="investigationResponsible">Responsable</label>
+                  <input id="investigationResponsible" class="input-control" type="text" placeholder="Responsable de seguimiento">
+                </div>
+                <div class="form-field">
+                  <label for="investigationDueDate">Fecha compromiso</label>
+                  <input id="investigationDueDate" class="input-control" type="date">
+                </div>
+                <div class="form-field">
+                  <label for="investigationStatus">Estado</label>
+                  <select id="investigationStatus" class="select-control">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En revisión">En revisión</option>
+                    <option value="Cerrado">Cerrado</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="investigationCloseDate">Fecha de cierre</label>
+                  <input id="investigationCloseDate" class="input-control" type="date">
+                </div>
+                <div class="form-field full">
+                  <button type="button" class="action-btn primary" onclick="saveInvestigation()">
+                    <i class="fas fa-floppy-disk"></i> Guardar investigación
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Investigaciones registradas</h3>
+                <span class="panel-kicker">AT</span>
+              </div>
+              <div id="investigationList" class="report-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="capacitaciones" class="section" data-title="Capacitaciones SST">
+          <div class="dashboard-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Formación</span>
+                  <h3 class="panel-title">Registro de capacitación</h3>
+                </div>
+                <span id="trainingCount" class="status-pill">0 capacitaciones</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="trainingDate">Fecha</label>
+                  <input id="trainingDate" class="input-control" type="date">
+                </div>
+                <div class="form-field">
+                  <label for="trainingTopic">Tema</label>
+                  <input id="trainingTopic" class="input-control" type="text" placeholder="Tema de capacitación">
+                </div>
+                <div class="form-field">
+                  <label for="trainingInstructor">Facilitador</label>
+                  <input id="trainingInstructor" class="input-control" type="text" placeholder="Nombre del facilitador">
+                </div>
+                <div class="form-field">
+                  <label for="trainingEvidence">Evidencia</label>
+                  <input id="trainingEvidence" class="input-control" type="file" accept="image/*,.pdf" multiple onchange="handleTrainingEvidence(event)">
+                </div>
+                <div class="form-field full">
+                  <label for="trainingAttendees">Asistentes</label>
+                  <textarea id="trainingAttendees" class="textarea-control" placeholder="Nombres, cédulas o área participante"></textarea>
+                </div>
+                <div class="form-field full">
+                  <label>Vista previa evidencia</label>
+                  <div id="trainingEvidencePreview" class="photo-preview">Sin evidencia cargada</div>
+                </div>
+                <div class="form-field full">
+                  <button type="button" class="action-btn primary" onclick="saveTraining()">
+                    <i class="fas fa-floppy-disk"></i> Guardar capacitación
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Capacitaciones registradas</h3>
+                <span class="panel-kicker">Asistencia y evidencia</span>
+              </div>
+              <div id="trainingList" class="report-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="vencimientos" class="section" data-title="Panel de Vencimientos SST">
+          <div class="dashboard-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Alertas SST</span>
+                  <h3 class="panel-title">Inspecciones, capacitaciones, exámenes médicos y EPP</h3>
+                </div>
+                <span id="dueCount" class="status-pill">0 vencimientos</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="dueType">Tipo</label>
+                  <select id="dueType" class="select-control">
+                    <option value="Inspección">Inspección</option>
+                    <option value="Capacitación">Capacitación</option>
+                    <option value="Examen médico">Examen médico</option>
+                    <option value="Entrega de EPP">Entrega de EPP</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="dueDate">Fecha de vencimiento</label>
+                  <input id="dueDate" class="input-control" type="date">
+                </div>
+                <div class="form-field">
+                  <label for="dueResponsible">Responsable</label>
+                  <input id="dueResponsible" class="input-control" type="text" placeholder="Responsable">
+                </div>
+                <div class="form-field">
+                  <label for="dueStatus">Estado</label>
+                  <select id="dueStatus" class="select-control">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En revisión">En revisión</option>
+                    <option value="Cerrado">Cerrado</option>
+                  </select>
+                </div>
+                <div class="form-field full">
+                  <label for="dueDescription">Descripción</label>
+                  <textarea id="dueDescription" class="textarea-control" placeholder="Detalle del vencimiento o actividad"></textarea>
+                </div>
+                <div class="form-field full">
+                  <button type="button" class="action-btn primary" onclick="saveDueItem()">
+                    <i class="fas fa-floppy-disk"></i> Guardar vencimiento
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Alertas y vencimientos</h3>
+                <span class="panel-kicker">Pendientes y próximos</span>
+              </div>
+              <div id="dueList" class="report-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="roles" class="section" data-title="Roles de Usuario">
+          <div class="dashboard-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Control operativo</span>
+                  <h3 class="panel-title">Selecciona el rol de trabajo</h3>
+                </div>
+                <span id="activeRoleLabel" class="status-pill">Administrador</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="activeRole">Rol activo</label>
+                  <select id="activeRole" class="select-control" onchange="saveActiveRole()">
+                    <option value="Trabajador">Trabajador</option>
+                    <option value="Jefe">Jefe</option>
+                    <option value="SST">SST</option>
+                    <option value="Administrador">Administrador</option>
+                  </select>
+                </div>
+                <div class="form-field full">
+                  <div id="roleDescription" class="report-narrative"></div>
+                </div>
+              </div>
+            </div>
+            <div class="docs-grid">
+              <article class="info-tile">
+                <h3>Trabajador</h3>
+                <p>Puede registrar accidentes iniciales, actos o condiciones inseguras y consultar pausas activas.</p>
+              </article>
+              <article class="info-tile blue">
+                <h3>Jefe</h3>
+                <p>Puede acompañar reportes, firmar, proponer planes de acción y hacer seguimiento.</p>
+              </article>
+              <article class="info-tile orange">
+                <h3>SST</h3>
+                <p>Puede investigar accidentes, gestionar vencimientos, informes y controles preventivos.</p>
+              </article>
+              <article class="info-tile">
+                <h3>Administrador</h3>
+                <p>Puede configurar base de datos, QR, documentos, roles y exportaciones generales.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="informeMensual" class="section" data-title="Informe Mensual SST">
+          <div class="dashboard-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Consolidado mensual</span>
+                  <h3 class="panel-title">Informe mensual de accidentalidad y gestión preventiva</h3>
+                </div>
+              </div>
+              <div class="toolbar-actions">
+                <select id="monthlyReportMonth" class="select-control" onchange="renderMonthlyReport()"></select>
+                <select id="monthlyReportYear" class="select-control" onchange="renderMonthlyReport()"></select>
+                <button type="button" class="action-btn primary" onclick="renderMonthlyReport()">
+                  <i class="fas fa-rotate"></i> Generar informe
+                </button>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+              <div class="summary-box">
+                <span>Accidentes</span>
+                <strong id="monthlyAccidents">0</strong>
+              </div>
+              <div class="summary-box">
+                <span>Días perdidos</span>
+                <strong id="monthlyLostDays">0</strong>
+              </div>
+              <div class="summary-box">
+                <span>Reportes iniciales AT</span>
+                <strong id="monthlyInitialReports">0</strong>
+              </div>
+              <div class="summary-box">
+                <span>Actos y condiciones</span>
+                <strong id="monthlyUnsafeReports">0</strong>
+              </div>
+              <div class="summary-box">
+                <span>Investigaciones</span>
+                <strong id="monthlyInvestigations">0</strong>
+              </div>
+              <div class="summary-box">
+                <span>Capacitaciones</span>
+                <strong id="monthlyTrainings">0</strong>
+              </div>
+              <div class="summary-box">
+                <span>Vencimientos abiertos</span>
+                <strong id="monthlyDueOpen">0</strong>
+              </div>
+              <div class="summary-box">
+                <span>Alertas vencidas</span>
+                <strong id="monthlyOverdue">0</strong>
+              </div>
+              <div class="summary-box">
+                <span>Seguimientos +7 días</span>
+                <strong id="monthlyDelayedFollowUps">0</strong>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Análisis del mes</h3>
+                <span id="monthlyPeriodLabel" class="panel-kicker">Sin periodo</span>
+              </div>
+              <div id="monthlyNarrative" class="report-narrative"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Detalle del informe</h3>
+                <span class="panel-kicker">Datos consolidados</span>
+              </div>
+              <div id="monthlyDetails" class="report-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="configuracion" class="section" data-title="Base de Datos y QR">
+          <div class="dashboard-layout">
+            <div class="qr-layout">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <span class="panel-kicker">Google Sheets / Drive</span>
+                    <h3 class="panel-title">Conexión a base de datos</h3>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-field full">
+                    <label for="databaseEndpoint">URL del Web App de Google Apps Script</label>
+                    <input id="databaseEndpoint" class="input-control" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+                  </div>
+                  <div class="form-field full">
+                    <div class="toolbar-actions">
+                      <button type="button" class="action-btn primary" onclick="saveDatabaseEndpoint()">
+                        <i class="fas fa-floppy-disk"></i> Guardar conexión
+                      </button>
+                      <button type="button" class="action-btn" onclick="syncAllData()">
+                        <i class="fas fa-cloud-arrow-up"></i> Sincronizar todo
+                      </button>
+                      <button type="button" class="action-btn" onclick="downloadAppsScript()">
+                        <i class="fas fa-code"></i> Descargar script
+                      </button>
+                    </div>
+                  </div>
+                  <div class="form-field full">
+                    <div id="databaseStatus" class="sync-status">
+                      <i class="fas fa-circle-info"></i>
+                      <span>Sin conexión configurada</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <span class="panel-kicker">Acceso externo</span>
+                    <h3 class="panel-title">QR para ingresar al aplicativo</h3>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-field full">
+                    <label for="publicAppUrl">URL pública del aplicativo</label>
+                    <input id="publicAppUrl" class="input-control" type="url" placeholder="Pega aquí la URL publicada">
+                  </div>
+                  <div class="form-field full">
+                    <div class="toolbar-actions">
+                      <button type="button" class="action-btn primary" onclick="savePublicAppUrl()">
+                        <i class="fas fa-qrcode"></i> Generar QR
+                      </button>
+                      <button type="button" class="action-btn" onclick="downloadQRCode()">
+                        <i class="fas fa-download"></i> Descargar QR
+                      </button>
+                    </div>
+                  </div>
+                  <div class="form-field full">
+                    <div id="qrBox" class="qr-box">QR pendiente</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="contactos" class="section" data-title="Contactos de Emergencia">
+          <div class="contacts-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Red de Apoyo SST - Envía Colvanes</h3>
+              </div>
+              <div class="contact-row">
+                <span><strong>Líder SST:</strong> Oscar Robayo</span>
+                <span class="contact-ext">Ext: 401</span>
+              </div>
+              <div class="contact-row">
+                <span><strong>Analista SST:</strong> Aledia Sanchez</span>
+                <span class="contact-ext">Ext: 402</span>
+              </div>
+              <div class="contact-row">
+                <span><strong>Analista Gestión Humana:</strong> Hanna Ochica</span>
+                <span class="contact-ext">Ext: 501</span>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Atención inmediata</h3>
+              </div>
+              <div class="contact-row">
+                <span><strong>Emergencias:</strong> Línea nacional</span>
+                <span class="contact-ext">123</span>
+              </div>
+              <div class="contact-row">
+                <span><strong>ARL:</strong> Reporte AT</span>
+                <span class="contact-ext">Línea ARL</span>
+              </div>
+              <div class="contact-row">
+                <span><strong>Brigada:</strong> Primer respondiente</span>
+                <span class="contact-ext">Radio interno</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="chatbot" class="section" data-title="Tu Asistente Virtual SST">
+          <div class="assistant-section">
+            <div class="assistant-preview">
+              <div class="assistant-figure" aria-hidden="true">
+                <i class="fas fa-helmet-safety"></i>
+                <i class="fas fa-robot"></i>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Tu Asistente Virtual SST</h3>
+                <button type="button" class="action-btn primary" onclick="toggleChat(true)">
+                  <i class="fas fa-message"></i> Abrir chat
+                </button>
+              </div>
+              <div id="assistantQuestions" class="question-grid"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="assistant-widget">
+    <div id="chatPanel" class="chat-panel hidden" aria-live="polite">
+      <div class="chat-header">
+        <div>
+          <strong>Tu Asistente Virtual SST</strong>
+          <span>Reporte de accidentes y orientación SST</span>
+        </div>
+        <button type="button" class="chat-close" onclick="toggleChat(false)" aria-label="Cerrar chat">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <div id="chatBox" class="chat-box"></div>
+      <div id="chatQuickQuestions" class="chat-questions"></div>
+    </div>
+    <button type="button" class="assistant-robot" onclick="toggleChat()" aria-label="Abrir o cerrar Tu Asistente Virtual SST">
+      <i class="fas fa-helmet-safety"></i>
+      <i class="fas fa-robot"></i>
+    </button>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = "envia_sst_records_v1";
+    const FILE_STATUS_KEY = "envia_sst_file_status_v1";
+    const THEME_KEY = "envia_sst_theme_v1";
+    const LEGAL_LINKS_KEY = "envia_sst_legal_links_v1";
+    const PAUSE_LINKS_KEY = "envia_sst_pause_links_v1";
+    const UNSAFE_REPORTS_KEY = "envia_sst_unsafe_reports_v1";
+    const INITIAL_ACCIDENT_REPORTS_KEY = "envia_sst_initial_accident_reports_v1";
+    const DATABASE_ENDPOINT_KEY = "envia_sst_database_endpoint_v1";
+    const PUBLIC_APP_URL_KEY = "envia_sst_public_app_url_v1";
+    const CUSTOM_LEGAL_DOCS_KEY = "envia_sst_custom_legal_docs_v1";
+    const CUSTOM_PVE_KEY = "envia_sst_custom_pve_v1";
+    const CUSTOM_PAUSES_KEY = "envia_sst_custom_pauses_v1";
+    const INVESTIGATIONS_KEY = "envia_sst_investigations_v1";
+    const TRAININGS_KEY = "envia_sst_trainings_v1";
+    const DUE_ITEMS_KEY = "envia_sst_due_items_v1";
+    const ACTIVE_ROLE_KEY = "envia_sst_active_role_v1";
+
+    const legalDocs = [
+      {
+        id: "resolucion0312",
+        title: "Resolución 0312 de 2019",
+        description: "Estándares mínimos del Sistema de Gestión de Seguridad y Salud en el Trabajo.",
+        search: "https://www.google.com/search?q=Resoluci%C3%B3n+0312+de+2019+SG-SST"
+      },
+      {
+        id: "decreto1072",
+        title: "Decreto 1072 de 2015",
+        description: "Decreto único reglamentario del sector trabajo y base del SG-SST.",
+        search: "https://www.google.com/search?q=Decreto+1072+de+2015+SG-SST"
+      },
+      {
+        id: "investigacionAT",
+        title: "Reporte e investigación de AT",
+        description: "Gestión de accidente de trabajo, soporte documental y seguimiento a acciones correctivas.",
+        search: "https://www.google.com/search?q=reporte+investigaci%C3%B3n+accidente+de+trabajo+Colombia"
+      },
+      {
+        id: "matrizPeligros",
+        title: "Matriz de peligros",
+        description: "Identificación de peligros, valoración de riesgos y priorización de controles operativos.",
+        search: "https://www.google.com/search?q=matriz+de+peligros+GTC+45+Colombia"
+      }
+    ];
+
+    const pauseCards = [
+      {
+        id: "activas",
+        title: "Pausas activas",
+        icon: "fa-person-walking",
+        description: "Rutinas cortas para movilidad general, circulación y recuperación durante la jornada.",
+        search: "https://www.google.com/search?q=pausas+activas+laborales+ejercicios"
+      },
+      {
+        id: "biomecanicas",
+        title: "Pausas biomecánicas",
+        icon: "fa-dumbbell",
+        description: "Ejercicios para hombros, espalda, manos y miembros inferiores asociados a carga física.",
+        search: "https://www.google.com/search?q=pausas+biomec%C3%A1nicas+laborales+ejercicios"
+      },
+      {
+        id: "mentales",
+        title: "Pausas mentales",
+        icon: "fa-brain",
+        description: "Respiración, atención plena y recuperación cognitiva para fatiga o estrés operativo.",
+        search: "https://www.google.com/search?q=pausas+mentales+laborales+ejercicios"
+      }
+    ];
+
+    const monthNames = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    const columnAliases = {
+      mes: ["mes", "month"],
+      anio: ["año", "ano", "year"],
+      nombre: ["nombre", "trabajador", "colaborador", "empleado", "nombre completo"],
+      empresa: ["empresa", "empresa trabajador", "compania", "compañia", "contratista"],
+      identificacion: ["identificacion", "identificación", "cedula", "cédula", "documento", "id"],
+      cargo: ["cargo", "puesto", "rol", "ocupacion", "ocupación"],
+      diaAccidente: ["dia del accidente", "día del accidente", "fecha accidente", "fecha del accidente", "fecha", "dia accidente", "día accidente"],
+      diasPerdidos: ["dias perdidos", "días perdidos", "dias de incapacidad", "días de incapacidad", "incapacidad", "ausentismo"],
+      jefe: ["jefe", "jefe inmediato", "supervisor", "lider", "líder"],
+      sede: ["sede", "regional", "ciudad", "centro de trabajo"],
+      factorRiesgo: ["factor de riesgo", "factor riesgo", "riesgo", "peligro", "tipo de riesgo"],
+      parteCuerpo: ["parte del cuerpo", "parte cuerpo", "zona del cuerpo", "parte lesionada", "zona afectada", "lesion", "lesión", "cuerpo"]
+    };
+
+    const bodyParts = {
+      cabeza: ["cabeza", "craneo", "cráneo", "cara", "rostro", "ojo", "ojos", "nariz", "boca"],
+      cuello: ["cuello", "cervical", "cervicales"],
+      hombro: ["hombro", "hombros", "clavicula", "clavícula"],
+      tronco: ["tronco", "espalda", "columna", "torax", "tórax", "pecho", "abdomen", "cintura", "lumbar"],
+      brazo: ["brazo", "brazos", "antebrazo", "codo", "codos"],
+      mano: ["mano", "manos", "muñeca", "muneca", "dedo", "dedos"],
+      pierna: ["pierna", "piernas", "muslo", "pantorrilla"],
+      rodilla: ["rodilla", "rodillas"],
+      pie: ["pie", "pies", "tobillo", "tobillos"]
+    };
+
+    const assistantAnswers = [
+      {
+        question: "¿Qué hago ante un accidente de trabajo?",
+        answer: "<strong>Protocolo AT:</strong><br>1. Detén la actividad.<br>2. Reporta al jefe inmediato.<br>3. Informa a SST.<br>4. Dirígete al centro médico autorizado.<br>5. Entrega incapacidad e historia clínica a la empresa."
+      },
+      {
+        question: "¿Cómo reporto días perdidos?",
+        answer: "Registra los días en la columna <strong>Días perdidos</strong>. El aplicativo los suma automáticamente como ausentismo según el mes y año filtrado."
+      },
+      {
+        question: "¿Qué documentos debo entregar?",
+        answer: "Entrega incapacidad, historia clínica o soporte de atención, datos del accidente, jefe inmediato, sede, factor de riesgo y parte del cuerpo afectada."
+      },
+      {
+        question: "¿Qué normas aplican al SG-SST?",
+        answer: "Las referencias base son el <strong>Decreto 1072 de 2015</strong> y la <strong>Resolución 0312 de 2019</strong>, además de los procedimientos internos de Envía Colvanes."
+      },
+      {
+        question: "¿A quién contacto en una emergencia?",
+        answer: "Contacta primero al jefe inmediato y al área SST. Si hay riesgo vital, usa la línea de emergencias 123 y activa la brigada interna."
+      },
+      {
+        question: "¿Dónde reporto un acto o condición insegura?",
+        answer: "Entra al módulo <strong>Actos y Condiciones</strong>. Allí registras quién reporta, qué se observa, la descripción, la mejora propuesta y una foto si la tienes."
+      },
+      {
+        question: "¿Dónde hago el reporte inicial de accidente?",
+        answer: "Usa la sección <strong>Reporte Inicial AT</strong>. El formato guarda datos generales del trabajador, fecha, hora, lugar, tarea, contacto, dirección y horario de trabajo."
+      },
+      {
+        question: "¿Dónde encuentro pausas activas?",
+        answer: "Abre la sección <strong>Pausas Activas</strong>. Puedes guardar links propios para pausas activas, biomecánicas y mentales, o usar el botón Buscar de cada tarjeta."
+      }
+    ];
+
+    let sstRecords = [];
+    let unsafeReports = [];
+    let initialAccidentReports = [];
+    let investigations = [];
+    let trainings = [];
+    let dueItems = [];
+    let selectedReportPhotos = [];
+    let selectedTrainingEvidence = [];
+    let chart = null;
+    let chatStarted = false;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      buildMonthFilter();
+      restoreTheme();
+      restoreData();
+      restoreUnsafeReports();
+      restoreInitialAccidentReports();
+      restoreExtendedModules();
+      restoreSystemConfig();
+      renderLegalDocs();
+      renderCustomPve();
+      renderPauseCards();
+      renderAssistantQuestions();
+      updateDashboard();
+      buildMonthlyReportFilters();
+      renderMonthlyReport();
+      initSignaturePads();
+      restoreActiveRole();
+    });
+
+    function normalizeText(value) {
+      return String(value ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function normalizeHeader(value) {
+      return normalizeText(value);
+    }
+
+    function findValue(row, field) {
+      const wanted = columnAliases[field].map(normalizeHeader);
+      const key = Object.keys(row).find((currentKey) => wanted.includes(normalizeHeader(currentKey)));
+      return key ? row[key] : "";
+    }
+
+    function parseNumber(value) {
+      if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+      const clean = String(value ?? "").replace(",", ".").replace(/[^\d.-]/g, "");
+      const parsed = Number(clean);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function parseMonth(value) {
+      if (value === null || value === undefined || value === "") return null;
+      if (typeof value === "number" && value >= 1 && value <= 12) return value - 1;
+
+      const text = normalizeText(value);
+      const numeric = Number(text);
+      if (Number.isInteger(numeric) && numeric >= 1 && numeric <= 12) return numeric - 1;
+
+      return monthNames.findIndex((month) => text.includes(normalizeText(month)));
+    }
+
+    function parseYear(value) {
+      const text = String(value ?? "");
+      const match = text.match(/\b(20\d{2}|19\d{2})\b/);
+      return match ? Number(match[1]) : "";
+    }
+
+    function parseDateValue(value) {
+      if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
+      if (typeof value === "number" && value > 25000) {
+        const excelEpoch = new Date(Date.UTC(1899, 11, 30));
+        return new Date(excelEpoch.getTime() + value * 86400000);
+      }
+
+      const raw = String(value ?? "").trim();
+      if (!raw) return null;
+
+      const iso = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+
+      const local = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/);
+      if (local) {
+        const year = Number(local[3].length === 2 ? `20${local[3]}` : local[3]);
+        return new Date(year, Number(local[2]) - 1, Number(local[1]));
+      }
+
+      return null;
+    }
+
+    function parseDayNumber(value, parsedDate) {
+      if (parsedDate) return parsedDate.getDate();
+      const raw = Number(String(value ?? "").match(/\d{1,2}/)?.[0]);
+      return Number.isInteger(raw) && raw >= 1 && raw <= 31 ? raw : null;
+    }
+
+    function formatDateValue(rawValue, parsedDate) {
+      if (!rawValue && !parsedDate) return "";
+      if (!parsedDate) return String(rawValue ?? "");
+      return parsedDate.toLocaleDateString("es-CO", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+    }
+
+    function normalizeBodyPart(value) {
+      const text = normalizeText(value);
+      if (!text) return "";
+      const found = Object.entries(bodyParts).find(([, aliases]) =>
+        aliases.some((alias) => text.includes(normalizeText(alias)))
+      );
+      return found ? found[0] : "otro";
+    }
+
+    function bodyPartLabel(value) {
+      const labels = {
+        cabeza: "Cabeza",
+        cuello: "Cuello",
+        hombro: "Hombros",
+        tronco: "Tronco / espalda",
+        brazo: "Brazos",
+        mano: "Manos",
+        pierna: "Piernas",
+        rodilla: "Rodillas",
+        pie: "Pies",
+        otro: "Otra zona"
+      };
+      return labels[value] || "";
+    }
+
+    function normalizeRecord(row, index) {
+      const rawDay = findValue(row, "diaAccidente");
+      const parsedDate = parseDateValue(rawDay);
+      let month = parseMonth(findValue(row, "mes"));
+      const yearFromColumn = parseYear(findValue(row, "anio"));
+      const year = yearFromColumn || (parsedDate ? parsedDate.getFullYear() : "");
+
+      if (month === -1 || month === null) {
+        month = parsedDate ? parsedDate.getMonth() : null;
+      }
+
+      const parteRaw = findValue(row, "parteCuerpo");
+
+      return {
+        id: index + 1,
+        mes: month,
+        anio: year,
+        empresa: String(findValue(row, "empresa") ?? "").trim(),
+        nombre: String(findValue(row, "nombre") ?? "").trim(),
+        identificacion: String(findValue(row, "identificacion") ?? "").trim(),
+        cargo: String(findValue(row, "cargo") ?? "").trim(),
+        diaAccidente: formatDateValue(rawDay, parsedDate),
+        dayNumber: parseDayNumber(rawDay, parsedDate),
+        diasPerdidos: parseNumber(findValue(row, "diasPerdidos")),
+        jefe: String(findValue(row, "jefe") ?? "").trim(),
+        sede: String(findValue(row, "sede") ?? "").trim(),
+        factorRiesgo: String(findValue(row, "factorRiesgo") ?? "").trim(),
+        parteCuerpoRaw: String(parteRaw ?? "").trim(),
+        parteCuerpo: normalizeBodyPart(parteRaw)
+      };
+    }
+
+    function recordHasContent(record) {
+      return [
+        record.mes,
+        record.anio,
+        record.empresa,
+        record.nombre,
+        record.identificacion,
+        record.cargo,
+        record.diaAccidente,
+        record.diasPerdidos,
+        record.jefe,
+        record.sede,
+        record.factorRiesgo,
+        record.parteCuerpoRaw
+      ].some((value) => value !== null && value !== "" && value !== 0);
+    }
+
+    async function handleFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      if (!window.XLSX) {
+        showToast("No se pudo cargar el lector de Excel/CSV. Revisa la conexión a internet.");
+        return;
+      }
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: "array", cellDates: true, raw: false });
+        const firstSheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[firstSheetName];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: false });
+        sstRecords = rows.map(normalizeRecord).filter(recordHasContent);
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sstRecords));
+        localStorage.setItem(FILE_STATUS_KEY, `${file.name} - ${sstRecords.length} registros`);
+
+        document.getElementById("monthFilter").value = "all";
+        document.getElementById("yearFilter").value = "all";
+        document.getElementById("sstFile").value = "";
+        document.getElementById("fileStatus").textContent = `${file.name} - ${sstRecords.length} registros`;
+
+        buildYearFilter();
+        updateDashboard();
+        refreshMonthlyReport();
+        syncToDatabase("accidentalidad", "importar_base", {
+          archivo: file.name,
+          registros: sstRecords
+        });
+        showToast("Base cargada y tablero actualizado.");
+      } catch (error) {
+        console.error(error);
+        showToast("No se pudo leer el documento. Usa un archivo .xlsx, .xls o .csv con encabezados.");
+      }
+    }
+
+    function restoreData() {
+      try {
+        sstRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        sstRecords = [];
+      }
+
+      document.getElementById("fileStatus").textContent =
+        localStorage.getItem(FILE_STATUS_KEY) || "Sin documento cargado";
+      buildYearFilter();
+    }
+
+    function clearData() {
+      sstRecords = [];
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(FILE_STATUS_KEY);
+      document.getElementById("fileStatus").textContent = "Sin documento cargado";
+      document.getElementById("monthFilter").value = "all";
+      buildYearFilter();
+      updateDashboard();
+      refreshMonthlyReport();
+      syncToDatabase("accidentalidad", "limpiar_local", { fecha: new Date().toISOString() });
+      showToast("Datos limpiados.");
+    }
+
+    function readStoredObject(key, fallback = {}) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveStoredObject(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function normalizeUrl(value) {
+      const url = String(value || "").trim();
+      if (!url) return "";
+      return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+    }
+
+    function openExternalResource(value, fallbackUrl) {
+      const url = normalizeUrl(value) || fallbackUrl;
+      if (!url) {
+        showToast("Agrega un link para abrir este recurso.");
+        return;
+      }
+      window.location.href = url;
+    }
+
+    function restoreSystemConfig() {
+      const endpoint = localStorage.getItem(DATABASE_ENDPOINT_KEY) || "";
+      const publicUrl = localStorage.getItem(PUBLIC_APP_URL_KEY) || window.location.href;
+      const endpointInput = document.getElementById("databaseEndpoint");
+      const publicUrlInput = document.getElementById("publicAppUrl");
+
+      if (endpointInput) endpointInput.value = endpoint;
+      if (publicUrlInput) publicUrlInput.value = publicUrl;
+
+      updateDatabaseStatus(endpoint ? "Conexión guardada. Los nuevos registros se enviarán a la base configurada." : "Sin conexión configurada");
+      renderQRCode(publicUrl);
+    }
+
+    function saveDatabaseEndpoint() {
+      const input = document.getElementById("databaseEndpoint");
+      const endpoint = normalizeUrl(input.value);
+      localStorage.setItem(DATABASE_ENDPOINT_KEY, endpoint);
+      input.value = endpoint;
+      updateDatabaseStatus(endpoint ? "Conexión guardada." : "Sin conexión configurada");
+      showToast(endpoint ? "Base de datos configurada." : "Conexión vacía guardada.");
+    }
+
+    function savePublicAppUrl() {
+      const input = document.getElementById("publicAppUrl");
+      const url = normalizeUrl(input.value) || window.location.href;
+      localStorage.setItem(PUBLIC_APP_URL_KEY, url);
+      input.value = url;
+      renderQRCode(url);
+      showToast("QR actualizado.");
+    }
+
+    function updateDatabaseStatus(message) {
+      const status = document.getElementById("databaseStatus");
+      if (!status) return;
+      status.innerHTML = `<i class="fas fa-circle-info"></i><span>${message}</span>`;
+    }
+
+    async function syncToDatabase(moduleName, action, payload) {
+      const endpoint = localStorage.getItem(DATABASE_ENDPOINT_KEY);
+      if (!endpoint) return false;
+
+      const body = {
+        app: "Envía Colvanes SST Operativo",
+        module: moduleName,
+        action,
+        sentAt: new Date().toISOString(),
+        payload
+      };
+
+      try {
+        await fetch(endpoint, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body)
+        });
+        updateDatabaseStatus(`Último envío: ${moduleName} / ${action}`);
+        return true;
+      } catch (error) {
+        console.error(error);
+        updateDatabaseStatus("No se pudo enviar a la base configurada.");
+        showToast("No se pudo sincronizar con la base.");
+        return false;
+      }
+    }
+
+    function getSystemSnapshot() {
+      return {
+        accidentalidad: sstRecords,
+        reportesInicialesAT: initialAccidentReports,
+        actosCondicionesInseguras: unsafeReports,
+        investigacionesAT: investigations,
+        capacitaciones: trainings,
+        vencimientos: dueItems,
+        documentosLegales: getLegalDocsForExport(),
+        pvePersonalizados: readStoredObject(CUSTOM_PVE_KEY, []),
+        pausasActivas: getPauseCardsForExport(),
+        rolActivo: localStorage.getItem(ACTIVE_ROLE_KEY) || "Administrador",
+        generadoEn: new Date().toISOString()
+      };
+    }
+
+    async function syncAllData() {
+      const endpoint = localStorage.getItem(DATABASE_ENDPOINT_KEY);
+      if (!endpoint) {
+        showToast("Primero pega y guarda la URL de Google Apps Script.");
+        return;
+      }
+
+      const sent = await syncToDatabase("sistema", "sincronizacion_total", getSystemSnapshot());
+      if (sent) showToast("Sincronización enviada.");
+    }
+
+    function renderQRCode(url) {
+      const box = document.getElementById("qrBox");
+      if (!box) return;
+
+      box.innerHTML = "";
+      const targetUrl = normalizeUrl(url) || window.location.href;
+
+      if (window.QRCode?.toCanvas) {
+        const canvas = document.createElement("canvas");
+        box.appendChild(canvas);
+        QRCode.toCanvas(canvas, targetUrl, {
+          width: 220,
+          margin: 1,
+          color: {
+            dark: "#111827",
+            light: "#ffffff"
+          }
+        }, (error) => {
+          if (error) {
+            box.textContent = "No se pudo generar el QR.";
+            console.error(error);
+          }
+        });
+      } else {
+        const image = document.createElement("img");
+        image.alt = "QR del aplicativo";
+        image.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(targetUrl)}`;
+        box.appendChild(image);
+      }
+    }
+
+    function downloadQRCode() {
+      const box = document.getElementById("qrBox");
+      const canvas = box?.querySelector("canvas");
+      const image = box?.querySelector("img");
+      const link = document.createElement("a");
+      link.download = "qr_aplicativo_sst.png";
+
+      if (canvas) {
+        link.href = canvas.toDataURL("image/png");
+      } else if (image) {
+        link.href = image.src;
+      } else {
+        showToast("Primero genera el QR.");
+        return;
+      }
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    function downloadAppsScript() {
+      downloadTextFile("google-apps-script-sst.gs", getAppsScriptTemplate(), "text/plain;charset=utf-8");
+    }
+
+    function getAppsScriptTemplate() {
+      return `const SPREADSHEET_ID = 'PEGA_AQUI_EL_ID_DE_TU_HOJA_DE_CALCULO';
+const PHOTO_FOLDER_ID = 'PEGA_AQUI_EL_ID_DE_LA_CARPETA_DE_FOTOS';
+
+function doGet() {
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, app: 'Envía Colvanes SST' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents || '{}');
+    routePayload_(payload);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(error) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function routePayload_(request) {
+  var moduleName = request.module || 'sin_modulo';
+  var action = request.action || '';
+  var payload = request.payload || {};
+
+  if (moduleName === 'reporte_inicial_at') {
+    appendInitialReport_(payload);
+    return;
+  }
+
+  if (moduleName === 'actos_condiciones_inseguras') {
+    appendUnsafeReport_(payload);
+    return;
+  }
+
+  if (moduleName === 'accidentalidad' && action === 'importar_base') {
+    appendAccidentRecords_(payload.registros || [], payload.archivo || '');
+    return;
+  }
+
+  if (moduleName === 'documentos_legales' || moduleName === 'pausas_activas') {
+    appendLinkChange_(moduleName, payload);
+    return;
+  }
+
+  appendSnapshot_(request);
+}
+
+function getSpreadsheet_() {
+  return SpreadsheetApp.openById(SPREADSHEET_ID);
+}
+
+function getSheet_(name, headers) {
+  var ss = getSpreadsheet_();
+  var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(headers);
+  }
+  return sheet;
+}
+
+function appendInitialReport_(report) {
+  var sheet = getSheet_('Reporte Inicial AT', [
+    'Fecha registro', 'Empresa', 'Nombre completo', 'Documento', 'Expedición cédula',
+    'Cargo', 'Antigüedad', 'Fecha ocurrencia', 'Hora ocurrencia', 'Lugar ocurrencia',
+    'Fecha reporte', 'Tarea', 'Celular', 'Dirección', 'Horario', 'Riesgo', 'Estado',
+    'Responsable cierre', 'Fecha cierre', 'Plan de acción', 'Firma'
+  ]);
+  sheet.appendRow([
+    new Date(), report.company || '', report.fullName || '', report.document || '',
+    report.documentPlace || '', report.position || '', report.tenure || '',
+    report.occurrenceDate || '', report.occurrenceTime || '', report.occurrencePlace || '',
+    report.reportDate || '', report.task || '', report.phone || '', report.address || '',
+    report.workSchedule || '', report.riskLevel || '', report.status || '',
+    report.closeResponsible || '', report.closeDate || '', report.actionPlan || '',
+    report.signature ? 'Sí' : 'No'
+  ]);
+}
+
+function appendUnsafeReport_(report) {
+  var photoUrl = savePhotos_(report.photos || (report.photo ? [report.photo] : []), 'acto_condicion_' + (report.id || new Date().getTime()));
+  var sheet = getSheet_('Actos y Condiciones', [
+    'Fecha registro', 'Persona que registra', 'Tipo de reporte', 'Descripción',
+    'Mejora propuesta', 'Riesgo', 'Estado', 'Responsable cierre', 'Fecha cierre',
+    'Plan de acción', 'Fotos', 'Firma'
+  ]);
+  sheet.appendRow([
+    new Date(), report.person || '', report.type || '', report.description || '',
+    report.improvement || '', report.riskLevel || '', report.status || '',
+    report.closeResponsible || '', report.closeDate || '', report.actionPlan || '',
+    photoUrl, report.signature ? 'Sí' : 'No'
+  ]);
+}
+
+function appendAccidentRecords_(records, fileName) {
+  var sheet = getSheet_('Accidentalidad', [
+    'Fecha importación', 'Archivo', 'Mes', 'Año', 'Empresa', 'Nombre', 'Identificación',
+    'Cargo', 'Día accidente', 'Días perdidos', 'Jefe', 'Sede', 'Factor riesgo', 'Parte cuerpo'
+  ]);
+  records.forEach(function(record) {
+    sheet.appendRow([
+      new Date(), fileName, record.mes, record.anio, record.empresa || '', record.nombre,
+      record.identificacion, record.cargo || '', record.diaAccidente, record.diasPerdidos, record.jefe,
+      record.sede, record.factorRiesgo, record.parteCuerpoRaw || record.parteCuerpo
+    ]);
+  });
+}
+
+function appendLinkChange_(moduleName, payload) {
+  var sheet = getSheet_('Links Configurados', ['Fecha', 'Módulo', 'ID', 'Link']);
+  sheet.appendRow([new Date(), moduleName, payload.id || '', payload.link || '']);
+}
+
+function appendSnapshot_(request) {
+  var sheet = getSheet_('Sincronizaciones', ['Fecha', 'Módulo', 'Acción', 'JSON']);
+  sheet.appendRow([new Date(), request.module || '', request.action || '', JSON.stringify(request.payload || {})]);
+}
+
+function savePhotos_(photos, baseName) {
+  if (!photos || !photos.length) return '';
+  var urls = [];
+  photos.forEach(function(photo, index) {
+    var url = savePhoto_(photo, baseName + '_' + (index + 1) + '.png');
+    if (url) urls.push(url);
+  });
+  return urls.join(' | ');
+}
+
+function savePhoto_(dataUrl, fileName) {
+  if (!dataUrl || dataUrl.indexOf('base64,') === -1 || PHOTO_FOLDER_ID.indexOf('PEGA_AQUI') === 0) {
+    return '';
+  }
+  var parts = dataUrl.split(',');
+  var mimeMatch = parts[0].match(/data:(.*);base64/);
+  var mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
+  var bytes = Utilities.base64Decode(parts[1]);
+  var blob = Utilities.newBlob(bytes, mimeType, fileName);
+  var file = DriveApp.getFolderById(PHOTO_FOLDER_ID).createFile(blob);
+  return file.getUrl();
+}
+`;
+    }
+
+    function downloadTextFile(filename, text, type = "text/plain;charset=utf-8") {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderLegalDocs() {
+      const container = document.getElementById("legalDocsGrid");
+      if (!container) return;
+
+      const savedLinks = readStoredObject(LEGAL_LINKS_KEY);
+      const docsToRender = [...legalDocs, ...readStoredObject(CUSTOM_LEGAL_DOCS_KEY, [])];
+      container.innerHTML = "";
+
+      docsToRender.forEach((doc, index) => {
+        const card = createLinkCard({
+          item: doc,
+          savedUrl: savedLinks[doc.id],
+          icon: "fa-scale-balanced",
+          tone: index % 3 === 1 ? "blue" : index % 3 === 2 ? "orange" : "",
+          inputId: `legalLink_${doc.id}`,
+          onSave: () => saveConfigLink(LEGAL_LINKS_KEY, doc.id, `legalLink_${doc.id}`, "Link legal guardado."),
+          onOpen: () => openConfigLink(LEGAL_LINKS_KEY, doc.id, `legalLink_${doc.id}`, doc.search),
+          onSearch: () => openExternalResource(doc.search)
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function renderPauseCards() {
+      const container = document.getElementById("pausesGrid");
+      if (!container) return;
+
+      const savedLinks = readStoredObject(PAUSE_LINKS_KEY);
+      const pausesToRender = [...pauseCards, ...readStoredObject(CUSTOM_PAUSES_KEY, [])];
+      container.innerHTML = "";
+
+      pausesToRender.forEach((item, index) => {
+        const card = createLinkCard({
+          item,
+          savedUrl: savedLinks[item.id],
+          icon: item.icon,
+          tone: index === 1 ? "blue" : index === 2 ? "orange" : "",
+          inputId: `pauseLink_${item.id}`,
+          onSave: () => saveConfigLink(PAUSE_LINKS_KEY, item.id, `pauseLink_${item.id}`, "Link de pausa guardado."),
+          onOpen: () => openConfigLink(PAUSE_LINKS_KEY, item.id, `pauseLink_${item.id}`, item.search),
+          onSearch: () => openExternalResource(item.search)
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function getLegalDocsForExport() {
+      const savedLinks = readStoredObject(LEGAL_LINKS_KEY);
+      return [...legalDocs, ...readStoredObject(CUSTOM_LEGAL_DOCS_KEY, [])].map((doc) => ({
+        documento: doc.title,
+        descripcion: doc.description,
+        link: savedLinks[doc.id] || "",
+        busqueda: doc.search
+      }));
+    }
+
+    function getPauseCardsForExport() {
+      const savedLinks = readStoredObject(PAUSE_LINKS_KEY);
+      return [...pauseCards, ...readStoredObject(CUSTOM_PAUSES_KEY, [])].map((item) => ({
+        categoria: item.title,
+        descripcion: item.description,
+        link: savedLinks[item.id] || "",
+        busqueda: item.search
+      }));
+    }
+
+    function addCustomLegalDoc() {
+      const title = document.getElementById("customLegalTitle").value.trim();
+      const description = document.getElementById("customLegalDescription").value.trim();
+      const link = normalizeUrl(document.getElementById("customLegalLink").value);
+      if (!title) {
+        showToast("Escribe el nombre de la norma.");
+        return;
+      }
+
+      const id = `legal_${Date.now()}`;
+      const docs = readStoredObject(CUSTOM_LEGAL_DOCS_KEY, []);
+      docs.push({
+        id,
+        title,
+        description: description || "Documento legal agregado por el usuario.",
+        search: `https://www.google.com/search?q=${encodeURIComponent(title)}`
+      });
+      saveStoredObject(CUSTOM_LEGAL_DOCS_KEY, docs);
+      const links = readStoredObject(LEGAL_LINKS_KEY);
+      links[id] = link;
+      saveStoredObject(LEGAL_LINKS_KEY, links);
+      document.getElementById("customLegalTitle").value = "";
+      document.getElementById("customLegalDescription").value = "";
+      document.getElementById("customLegalLink").value = "";
+      renderLegalDocs();
+      syncToDatabase("documentos_legales", "agregar_norma", { id, title, description, link });
+      showToast("Norma agregada.");
+    }
+
+    function addCustomPause() {
+      const title = document.getElementById("customPauseTitle").value.trim();
+      const description = document.getElementById("customPauseDescription").value.trim();
+      const link = normalizeUrl(document.getElementById("customPauseLink").value);
+      if (!title) {
+        showToast("Escribe el tema de pausa.");
+        return;
+      }
+
+      const id = `pausa_${Date.now()}`;
+      const pauses = readStoredObject(CUSTOM_PAUSES_KEY, []);
+      pauses.push({
+        id,
+        title,
+        icon: "fa-person-rays",
+        description: description || "Tema de pausa activa agregado por el usuario.",
+        search: `https://www.google.com/search?q=${encodeURIComponent(title + " pausa activa")}`
+      });
+      saveStoredObject(CUSTOM_PAUSES_KEY, pauses);
+      const links = readStoredObject(PAUSE_LINKS_KEY);
+      links[id] = link;
+      saveStoredObject(PAUSE_LINKS_KEY, links);
+      document.getElementById("customPauseTitle").value = "";
+      document.getElementById("customPauseDescription").value = "";
+      document.getElementById("customPauseLink").value = "";
+      renderPauseCards();
+      syncToDatabase("pausas_activas", "agregar_tema", { id, title, description, link });
+      showToast("Tema de pausa agregado.");
+    }
+
+    function addCustomPve() {
+      const title = document.getElementById("customPveTitle").value.trim();
+      const description = document.getElementById("customPveDescription").value.trim();
+      const link = normalizeUrl(document.getElementById("customPveLink").value);
+      if (!title) {
+        showToast("Escribe el nombre del PVE.");
+        return;
+      }
+
+      const pves = readStoredObject(CUSTOM_PVE_KEY, []);
+      const item = {
+        id: `pve_${Date.now()}`,
+        title,
+        description: description || "PVE agregado por el usuario.",
+        link
+      };
+      pves.push(item);
+      saveStoredObject(CUSTOM_PVE_KEY, pves);
+      document.getElementById("customPveTitle").value = "";
+      document.getElementById("customPveDescription").value = "";
+      document.getElementById("customPveLink").value = "";
+      renderCustomPve();
+      syncToDatabase("medicina_preventiva", "agregar_pve", item);
+      showToast("PVE agregado.");
+    }
+
+    function renderCustomPve() {
+      const container = document.getElementById("customPveGrid");
+      if (!container) return;
+      const pves = readStoredObject(CUSTOM_PVE_KEY, []);
+      container.innerHTML = "";
+      pves.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = `info-tile ${index % 2 ? "blue" : ""}`.trim();
+        card.innerHTML = `<h4>${item.title}</h4><p>${item.description}</p>`;
+        if (item.link) {
+          const button = createSmallButton("fa-up-right-from-square", "Abrir link", () => openExternalResource(item.link));
+          button.style.marginTop = "10px";
+          card.appendChild(button);
+        }
+        container.appendChild(card);
+      });
+    }
+
+    function createLinkCard({ item, savedUrl, icon, tone, inputId, onSave, onOpen, onSearch }) {
+      const article = document.createElement("article");
+      article.className = `info-tile link-card ${tone || ""}`.trim();
+
+      const title = document.createElement("h3");
+      title.innerHTML = `<i class="fas ${icon}"></i> ${item.title}`;
+
+      const description = document.createElement("p");
+      description.textContent = item.description;
+
+      const input = document.createElement("input");
+      input.id = inputId;
+      input.className = "input-control";
+      input.type = "url";
+      input.placeholder = "Pega aquí el link del recurso";
+      input.value = savedUrl || "";
+
+      const actions = document.createElement("div");
+      actions.className = "link-actions";
+
+      const saveButton = createSmallButton("fa-floppy-disk", "Guardar", onSave, true);
+      const openButton = createSmallButton("fa-up-right-from-square", "Abrir link", onOpen);
+      const searchButton = createSmallButton("fa-magnifying-glass", "Buscar", onSearch);
+
+      actions.append(saveButton, openButton, searchButton);
+      article.append(title, description, input, actions);
+      return article;
+    }
+
+    function createSmallButton(icon, label, onClick, primary = false) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = primary ? "action-btn primary" : "action-btn";
+      button.innerHTML = `<i class="fas ${icon}"></i> ${label}`;
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    function saveConfigLink(storageKey, id, inputId, message) {
+      const input = document.getElementById(inputId);
+      const links = readStoredObject(storageKey);
+      links[id] = normalizeUrl(input.value);
+      saveStoredObject(storageKey, links);
+      input.value = links[id];
+      syncToDatabase(storageKey === LEGAL_LINKS_KEY ? "documentos_legales" : "pausas_activas", "guardar_link", {
+        id,
+        link: links[id]
+      });
+      showToast(message);
+    }
+
+    function openConfigLink(storageKey, id, inputId, fallbackUrl) {
+      const inputValue = document.getElementById(inputId)?.value;
+      const savedValue = readStoredObject(storageKey)[id];
+      openExternalResource(inputValue || savedValue, fallbackUrl);
+    }
+
+    function restoreInitialAccidentReports() {
+      initialAccidentReports = readStoredObject(INITIAL_ACCIDENT_REPORTS_KEY, []);
+      if (!Array.isArray(initialAccidentReports)) initialAccidentReports = [];
+      renderInitialAccidentReports();
+    }
+
+    function getInitialAccidentFormData() {
+      return {
+        company: document.getElementById("initialCompany").value.trim(),
+        fullName: document.getElementById("initialFullName").value.trim(),
+        document: document.getElementById("initialDocument").value.trim(),
+        documentPlace: document.getElementById("initialDocumentPlace").value.trim(),
+        position: document.getElementById("initialPosition").value.trim(),
+        tenure: document.getElementById("initialTenure").value.trim(),
+        occurrenceDate: document.getElementById("initialOccurrenceDate").value,
+        occurrenceTime: document.getElementById("initialOccurrenceTime").value,
+        occurrencePlace: document.getElementById("initialOccurrencePlace").value.trim(),
+        reportDate: document.getElementById("initialReportDate").value,
+        task: document.getElementById("initialTask").value.trim(),
+        phone: document.getElementById("initialPhone").value.trim(),
+        address: document.getElementById("initialAddress").value.trim(),
+        workSchedule: document.getElementById("initialWorkSchedule").value.trim(),
+        riskLevel: document.getElementById("initialRiskLevel").value,
+        status: document.getElementById("initialStatus").value,
+        closeResponsible: document.getElementById("initialCloseResponsible").value.trim(),
+        closeDate: document.getElementById("initialCloseDate").value,
+        actionPlan: document.getElementById("initialActionPlan").value.trim(),
+        signature: getSignatureData("initialSignaturePad")
+      };
+    }
+
+    function saveInitialAccidentReport() {
+      const formData = getInitialAccidentFormData();
+
+      if (!formData.fullName || !formData.document || !formData.occurrenceDate) {
+        showToast("Completa nombre, documento y fecha de ocurrencia.");
+        return;
+      }
+
+      const report = {
+        id: Date.now(),
+        createdAt: new Date().toISOString(),
+        ...formData
+      };
+
+      initialAccidentReports.unshift(report);
+
+      saveStoredObject(INITIAL_ACCIDENT_REPORTS_KEY, initialAccidentReports);
+      renderInitialAccidentReports();
+      refreshMonthlyReport();
+      syncToDatabase("reporte_inicial_at", "crear", report);
+      resetInitialAccidentForm();
+      showToast("Reporte inicial guardado.");
+    }
+
+    function resetInitialAccidentForm() {
+      [
+        "initialCompany",
+        "initialFullName",
+        "initialDocument",
+        "initialDocumentPlace",
+        "initialPosition",
+        "initialTenure",
+        "initialOccurrenceDate",
+        "initialOccurrenceTime",
+        "initialOccurrencePlace",
+        "initialReportDate",
+        "initialTask",
+        "initialPhone",
+        "initialAddress",
+        "initialWorkSchedule",
+        "initialCloseResponsible",
+        "initialCloseDate",
+        "initialActionPlan"
+      ].forEach((id) => {
+        const element = document.getElementById(id);
+        if (element) element.value = "";
+      });
+      document.getElementById("initialRiskLevel").value = "Bajo";
+      document.getElementById("initialStatus").value = "Pendiente";
+      clearSignature("initialSignaturePad");
+    }
+
+    function renderInitialAccidentReports() {
+      const container = document.getElementById("initialAccidentReportsList");
+      const counter = document.getElementById("initialAccidentReportCount");
+      if (!container || !counter) return;
+
+      counter.textContent = initialAccidentReports.length === 1
+        ? "1 reporte"
+        : `${initialAccidentReports.length} reportes`;
+      container.innerHTML = "";
+
+      if (!initialAccidentReports.length) {
+        const empty = document.createElement("div");
+        empty.className = "photo-preview";
+        empty.textContent = "Aún no hay reportes iniciales registrados.";
+        container.appendChild(empty);
+        return;
+      }
+
+      initialAccidentReports.forEach((report) => {
+        const card = document.createElement("article");
+        card.className = "report-card full-width";
+
+        const title = document.createElement("h4");
+        title.textContent = report.fullName || "Trabajador sin nombre";
+
+        const date = document.createElement("span");
+        date.className = "status-pill";
+        date.textContent = `Ocurrencia: ${formatShortDate(report.occurrenceDate)} ${report.occurrenceTime || ""}`.trim();
+
+        const details = document.createElement("div");
+        details.className = "detail-grid";
+        [
+          ["Empresa", report.company],
+          ["Documento", report.document],
+          ["Expedición cédula", report.documentPlace],
+          ["Cargo", report.position],
+          ["Antigüedad", report.tenure],
+          ["Lugar", report.occurrencePlace],
+          ["Fecha de reporte", formatShortDate(report.reportDate)],
+          ["Celular", report.phone],
+          ["Dirección", report.address],
+          ["Horario", report.workSchedule],
+          ["Riesgo", report.riskLevel || "Sin registrar"],
+          ["Estado", report.status || "Pendiente"],
+          ["Responsable cierre", report.closeResponsible],
+          ["Fecha cierre", report.closeDate],
+          ["Plan de acción", report.actionPlan],
+          ["Tarea", report.task]
+        ].forEach(([label, value]) => details.appendChild(createReportLine(label, value || "Sin registrar")));
+
+        const deleteButton = createSmallButton("fa-trash-can", "Eliminar", () => deleteInitialAccidentReport(report.id));
+        deleteButton.style.marginTop = "8px";
+
+        card.append(title, date, details, deleteButton);
+        container.appendChild(card);
+      });
+    }
+
+    function deleteInitialAccidentReport(id) {
+      initialAccidentReports = initialAccidentReports.filter((report) => report.id !== id);
+      saveStoredObject(INITIAL_ACCIDENT_REPORTS_KEY, initialAccidentReports);
+      renderInitialAccidentReports();
+      refreshMonthlyReport();
+      syncToDatabase("reporte_inicial_at", "eliminar", { id });
+      showToast("Reporte inicial eliminado.");
+    }
+
+    function formatShortDate(value) {
+      if (!value) return "Sin fecha";
+      const date = new Date(`${value}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return value;
+      return date.toLocaleDateString("es-CO", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+    }
+
+    function restoreUnsafeReports() {
+      unsafeReports = readStoredObject(UNSAFE_REPORTS_KEY, []);
+      if (!Array.isArray(unsafeReports)) unsafeReports = [];
+      renderUnsafeReports();
+    }
+
+    function handleReportPhoto(event) {
+      const files = [...(event.target.files || [])];
+      if (!files.length) {
+        selectedReportPhotos = [];
+        renderPhotoPreview([]);
+        return;
+      }
+
+      if (files.some((file) => !file.type.startsWith("image/"))) {
+        showToast("Carga una imagen válida.");
+        event.target.value = "";
+        return;
+      }
+
+      Promise.all(files.slice(0, 5).map(readFileAsDataUrl)).then((photos) => {
+        selectedReportPhotos = photos;
+        if (selectedReportPhotos.join("").length > 4200000) {
+          selectedReportPhotos = [];
+          event.target.value = "";
+          renderPhotoPreview([]);
+          showToast("La foto es muy pesada. Usa una imagen más liviana.");
+          return;
+        }
+        renderPhotoPreview(selectedReportPhotos);
+      });
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPhotoPreview(photos) {
+      const preview = document.getElementById("unsafePhotoPreview");
+      if (!preview) return;
+
+      preview.innerHTML = "";
+      const list = Array.isArray(photos) ? photos : photos ? [photos] : [];
+      if (!list.length) {
+        preview.textContent = "Sin foto cargada";
+        return;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "evidence-grid";
+      list.forEach((src, index) => {
+        const image = document.createElement("img");
+        image.src = src;
+        image.alt = `Evidencia ${index + 1}`;
+        grid.appendChild(image);
+      });
+      preview.appendChild(grid);
+    }
+
+    function saveUnsafeReport() {
+      const person = document.getElementById("unsafePerson").value.trim();
+      const type = document.getElementById("unsafeType").value;
+      const description = document.getElementById("unsafeDescription").value.trim();
+      const improvement = document.getElementById("unsafeImprovement").value.trim();
+      const riskLevel = document.getElementById("unsafeRiskLevel").value;
+      const status = document.getElementById("unsafeStatus").value;
+      const closeResponsible = document.getElementById("unsafeCloseResponsible").value.trim();
+      const closeDate = document.getElementById("unsafeCloseDate").value;
+      const actionPlan = document.getElementById("unsafeActionPlan").value.trim();
+
+      if (!person || !description) {
+        showToast("Completa la persona que registra y la descripción.");
+        return;
+      }
+
+      const report = {
+        id: Date.now(),
+        createdAt: new Date().toISOString(),
+        person,
+        type,
+        description,
+        improvement,
+        riskLevel,
+        status,
+        closeResponsible,
+        closeDate,
+        actionPlan,
+        signature: getSignatureData("unsafeSignaturePad"),
+        photos: selectedReportPhotos,
+        photo: selectedReportPhotos[0] || ""
+      };
+
+      unsafeReports.unshift(report);
+
+      saveStoredObject(UNSAFE_REPORTS_KEY, unsafeReports);
+      renderUnsafeReports();
+      refreshMonthlyReport();
+      syncToDatabase("actos_condiciones_inseguras", "crear", report);
+      resetUnsafeReportForm();
+      showToast("Reporte guardado.");
+    }
+
+    function resetUnsafeReportForm() {
+      document.getElementById("unsafePerson").value = "";
+      document.getElementById("unsafeType").value = "Acto inseguro";
+      document.getElementById("unsafeDescription").value = "";
+      document.getElementById("unsafeImprovement").value = "";
+      document.getElementById("unsafeRiskLevel").value = "Bajo";
+      document.getElementById("unsafeStatus").value = "Pendiente";
+      document.getElementById("unsafeCloseResponsible").value = "";
+      document.getElementById("unsafeCloseDate").value = "";
+      document.getElementById("unsafeActionPlan").value = "";
+      document.getElementById("unsafePhoto").value = "";
+      selectedReportPhotos = [];
+      clearSignature("unsafeSignaturePad");
+      renderPhotoPreview([]);
+    }
+
+    function renderUnsafeReports() {
+      const container = document.getElementById("unsafeReportsList");
+      const counter = document.getElementById("unsafeReportCount");
+      if (!container || !counter) return;
+
+      counter.textContent = unsafeReports.length === 1 ? "1 reporte" : `${unsafeReports.length} reportes`;
+      container.innerHTML = "";
+
+      if (!unsafeReports.length) {
+        const empty = document.createElement("div");
+        empty.className = "photo-preview";
+        empty.textContent = "Aún no hay reportes registrados.";
+        container.appendChild(empty);
+        return;
+      }
+
+      unsafeReports.forEach((report) => {
+        const card = document.createElement("article");
+        card.className = "report-card";
+
+        const content = document.createElement("div");
+        const title = document.createElement("h4");
+        title.textContent = report.type;
+
+        const date = document.createElement("span");
+        date.className = "status-pill";
+        date.textContent = formatDateTime(report.createdAt);
+
+        const person = createReportLine("Registra", report.person);
+        const description = createReportLine("Descripción", report.description);
+        const improvement = createReportLine("Mejora propuesta", report.improvement || "Sin mejora registrada");
+        const risk = createReportLine("Riesgo", report.riskLevel || "Sin registrar");
+        const status = createReportLine("Estado", report.status || "Pendiente");
+        const responsible = createReportLine("Responsable cierre", report.closeResponsible || "Sin registrar");
+        const close = createReportLine("Fecha cierre", report.closeDate || "Sin fecha");
+        const action = createReportLine("Plan de acción", report.actionPlan || "Sin registrar");
+
+        const deleteButton = createSmallButton("fa-trash-can", "Eliminar", () => deleteUnsafeReport(report.id));
+        deleteButton.style.marginTop = "8px";
+
+        content.append(title, date, person, description, improvement, risk, status, responsible, close, action, deleteButton);
+
+        let media;
+        const photos = report.photos?.length ? report.photos : report.photo ? [report.photo] : [];
+        if (photos.length) {
+          media = document.createElement("div");
+          media.className = "evidence-grid";
+          photos.forEach((photo, index) => {
+            const image = document.createElement("img");
+            image.src = photo;
+            image.alt = `Foto del reporte inseguro ${index + 1}`;
+            media.appendChild(image);
+          });
+        } else {
+          media = document.createElement("div");
+          media.className = "report-photo empty";
+          media.textContent = "Sin foto";
+        }
+
+        card.append(content, media);
+        container.appendChild(card);
+      });
+    }
+
+    function createReportLine(label, value) {
+      const line = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = `${label}: `;
+      line.append(strong, document.createTextNode(value || ""));
+      return line;
+    }
+
+    function deleteUnsafeReport(id) {
+      unsafeReports = unsafeReports.filter((report) => report.id !== id);
+      saveStoredObject(UNSAFE_REPORTS_KEY, unsafeReports);
+      renderUnsafeReports();
+      refreshMonthlyReport();
+      syncToDatabase("actos_condiciones_inseguras", "eliminar", { id });
+      showToast("Reporte eliminado.");
+    }
+
+    function formatDateTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleDateString("es-CO", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+    }
+
+    function restoreExtendedModules() {
+      investigations = readStoredObject(INVESTIGATIONS_KEY, []);
+      trainings = readStoredObject(TRAININGS_KEY, []);
+      dueItems = readStoredObject(DUE_ITEMS_KEY, []);
+      if (!Array.isArray(investigations)) investigations = [];
+      if (!Array.isArray(trainings)) trainings = [];
+      if (!Array.isArray(dueItems)) dueItems = [];
+      renderInvestigations();
+      renderTrainings();
+      renderDueItems();
+    }
+
+    function riskClass(value) {
+      const risk = normalizeText(value);
+      if (risk.includes("alto")) return "risk-high";
+      if (risk.includes("medio")) return "risk-medium";
+      return "risk-low";
+    }
+
+    function saveInvestigation() {
+      const item = {
+        id: Date.now(),
+        createdAt: new Date().toISOString(),
+        caseName: document.getElementById("investigationCase").value.trim(),
+        riskLevel: document.getElementById("investigationRisk").value,
+        immediateCauses: document.getElementById("investigationImmediate").value.trim(),
+        basicCauses: document.getElementById("investigationBasic").value.trim(),
+        actions: document.getElementById("investigationActions").value.trim(),
+        responsible: document.getElementById("investigationResponsible").value.trim(),
+        dueDate: document.getElementById("investigationDueDate").value,
+        status: document.getElementById("investigationStatus").value,
+        closeDate: document.getElementById("investigationCloseDate").value
+      };
+
+      if (!item.caseName || !item.immediateCauses) {
+        showToast("Completa el caso y las causas inmediatas.");
+        return;
+      }
+
+      investigations.unshift(item);
+      saveStoredObject(INVESTIGATIONS_KEY, investigations);
+      renderInvestigations();
+      refreshMonthlyReport();
+      syncToDatabase("investigacion_at", "crear", item);
+      [
+        "investigationCase",
+        "investigationImmediate",
+        "investigationBasic",
+        "investigationActions",
+        "investigationResponsible",
+        "investigationDueDate",
+        "investigationCloseDate"
+      ].forEach((id) => document.getElementById(id).value = "");
+      document.getElementById("investigationRisk").value = "Bajo";
+      document.getElementById("investigationStatus").value = "Pendiente";
+      showToast("Investigación guardada.");
+    }
+
+    function renderInvestigations() {
+      const container = document.getElementById("investigationList");
+      const counter = document.getElementById("investigationCount");
+      if (!container || !counter) return;
+      counter.textContent = investigations.length === 1 ? "1 investigación" : `${investigations.length} investigaciones`;
+      container.innerHTML = "";
+      if (!investigations.length) {
+        container.appendChild(createEmptyBlock("Aún no hay investigaciones registradas."));
+        return;
+      }
+      investigations.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "report-card full-width";
+        const title = document.createElement("h4");
+        title.textContent = item.caseName;
+        const pill = document.createElement("span");
+        pill.className = `status-pill ${riskClass(item.riskLevel)}`;
+        pill.textContent = `${item.riskLevel} / ${item.status}`;
+        const details = document.createElement("div");
+        details.className = "detail-grid";
+        [
+          ["Causas inmediatas", item.immediateCauses],
+          ["Causas básicas", item.basicCauses],
+          ["Acciones correctivas", item.actions],
+          ["Responsable", item.responsible],
+          ["Fecha compromiso", item.dueDate],
+          ["Fecha cierre", item.closeDate]
+        ].forEach(([label, value]) => details.appendChild(createReportLine(label, value || "Sin registrar")));
+        const deleteButton = createSmallButton("fa-trash-can", "Eliminar", () => deleteInvestigation(item.id));
+        deleteButton.style.marginTop = "8px";
+        card.append(title, pill, details, deleteButton);
+        container.appendChild(card);
+      });
+    }
+
+    function deleteInvestigation(id) {
+      investigations = investigations.filter((item) => item.id !== id);
+      saveStoredObject(INVESTIGATIONS_KEY, investigations);
+      renderInvestigations();
+      refreshMonthlyReport();
+      syncToDatabase("investigacion_at", "eliminar", { id });
+      showToast("Investigación eliminada.");
+    }
+
+    function handleTrainingEvidence(event) {
+      const files = [...(event.target.files || [])].slice(0, 5);
+      Promise.all(files.map(readFileAsDataUrl)).then((items) => {
+        selectedTrainingEvidence = items;
+        renderEvidencePreview("trainingEvidencePreview", selectedTrainingEvidence);
+      });
+    }
+
+    function renderEvidencePreview(containerId, items) {
+      const preview = document.getElementById(containerId);
+      if (!preview) return;
+      preview.innerHTML = "";
+      if (!items.length) {
+        preview.textContent = "Sin evidencia cargada";
+        return;
+      }
+      const grid = document.createElement("div");
+      grid.className = "evidence-grid";
+      items.forEach((item, index) => {
+        const image = document.createElement("img");
+        image.src = item.startsWith("data:image/") ? item : "";
+        image.alt = `Evidencia ${index + 1}`;
+        if (!image.src) image.title = "Archivo adjunto";
+        grid.appendChild(image);
+      });
+      preview.appendChild(grid);
+    }
+
+    function saveTraining() {
+      const item = {
+        id: Date.now(),
+        createdAt: new Date().toISOString(),
+        date: document.getElementById("trainingDate").value,
+        topic: document.getElementById("trainingTopic").value.trim(),
+        instructor: document.getElementById("trainingInstructor").value.trim(),
+        attendees: document.getElementById("trainingAttendees").value.trim(),
+        evidence: selectedTrainingEvidence
+      };
+      if (!item.date || !item.topic) {
+        showToast("Completa fecha y tema de capacitación.");
+        return;
+      }
+      trainings.unshift(item);
+      saveStoredObject(TRAININGS_KEY, trainings);
+      renderTrainings();
+      refreshMonthlyReport();
+      syncToDatabase("capacitaciones", "crear", item);
+      ["trainingDate", "trainingTopic", "trainingInstructor", "trainingAttendees"].forEach((id) => document.getElementById(id).value = "");
+      document.getElementById("trainingEvidence").value = "";
+      selectedTrainingEvidence = [];
+      renderEvidencePreview("trainingEvidencePreview", []);
+      showToast("Capacitación guardada.");
+    }
+
+    function renderTrainings() {
+      const container = document.getElementById("trainingList");
+      const counter = document.getElementById("trainingCount");
+      if (!container || !counter) return;
+      counter.textContent = trainings.length === 1 ? "1 capacitación" : `${trainings.length} capacitaciones`;
+      container.innerHTML = "";
+      if (!trainings.length) {
+        container.appendChild(createEmptyBlock("Aún no hay capacitaciones registradas."));
+        return;
+      }
+      trainings.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "report-card full-width";
+        const title = document.createElement("h4");
+        title.textContent = item.topic;
+        const details = document.createElement("div");
+        details.className = "detail-grid";
+        [
+          ["Fecha", item.date],
+          ["Facilitador", item.instructor],
+          ["Asistentes", item.attendees],
+          ["Evidencias", item.evidence?.length ? `${item.evidence.length} archivo(s)` : "Sin evidencia"]
+        ].forEach(([label, value]) => details.appendChild(createReportLine(label, value || "Sin registrar")));
+        const deleteButton = createSmallButton("fa-trash-can", "Eliminar", () => deleteTraining(item.id));
+        deleteButton.style.marginTop = "8px";
+        card.append(title, details, deleteButton);
+        container.appendChild(card);
+      });
+    }
+
+    function deleteTraining(id) {
+      trainings = trainings.filter((item) => item.id !== id);
+      saveStoredObject(TRAININGS_KEY, trainings);
+      renderTrainings();
+      refreshMonthlyReport();
+      syncToDatabase("capacitaciones", "eliminar", { id });
+      showToast("Capacitación eliminada.");
+    }
+
+    function saveDueItem() {
+      const item = {
+        id: Date.now(),
+        createdAt: new Date().toISOString(),
+        type: document.getElementById("dueType").value,
+        dueDate: document.getElementById("dueDate").value,
+        responsible: document.getElementById("dueResponsible").value.trim(),
+        status: document.getElementById("dueStatus").value,
+        description: document.getElementById("dueDescription").value.trim()
+      };
+      if (!item.dueDate || !item.description) {
+        showToast("Completa fecha de vencimiento y descripción.");
+        return;
+      }
+      dueItems.unshift(item);
+      saveStoredObject(DUE_ITEMS_KEY, dueItems);
+      renderDueItems();
+      refreshMonthlyReport();
+      syncToDatabase("vencimientos", "crear", item);
+      ["dueDate", "dueResponsible", "dueDescription"].forEach((id) => document.getElementById(id).value = "");
+      document.getElementById("dueType").value = "Inspección";
+      document.getElementById("dueStatus").value = "Pendiente";
+      showToast("Vencimiento guardado.");
+    }
+
+    function dueState(item) {
+      if (item.status === "Cerrado") return "Cerrado";
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(`${item.dueDate}T00:00:00`);
+      const diffDays = Math.ceil((due - today) / 86400000);
+      if (diffDays < 0) return "Vencido";
+      if (diffDays <= 7) return "Próximo";
+      return item.status || "Pendiente";
+    }
+
+    function renderDueItems() {
+      const container = document.getElementById("dueList");
+      const counter = document.getElementById("dueCount");
+      if (!container || !counter) return;
+      const openItems = dueItems.filter((item) => item.status !== "Cerrado");
+      counter.textContent = openItems.length === 1 ? "1 alerta abierta" : `${openItems.length} alertas abiertas`;
+      container.innerHTML = "";
+      if (!dueItems.length) {
+        container.appendChild(createEmptyBlock("Aún no hay vencimientos registrados."));
+        return;
+      }
+      dueItems.forEach((item) => {
+        const state = dueState(item);
+        const card = document.createElement("article");
+        card.className = "report-card full-width";
+        const title = document.createElement("h4");
+        title.textContent = `${item.type}: ${item.description}`;
+        const pill = document.createElement("span");
+        pill.className = `status-pill ${state === "Vencido" ? "overdue" : ""}`;
+        pill.textContent = state;
+        const details = document.createElement("div");
+        details.className = "detail-grid";
+        [
+          ["Fecha vencimiento", item.dueDate],
+          ["Responsable", item.responsible],
+          ["Estado", item.status],
+          ["Registrado", formatDateTime(item.createdAt)]
+        ].forEach(([label, value]) => details.appendChild(createReportLine(label, value || "Sin registrar")));
+        const deleteButton = createSmallButton("fa-trash-can", "Eliminar", () => deleteDueItem(item.id));
+        deleteButton.style.marginTop = "8px";
+        card.append(title, pill, details, deleteButton);
+        container.appendChild(card);
+      });
+    }
+
+    function deleteDueItem(id) {
+      dueItems = dueItems.filter((item) => item.id !== id);
+      saveStoredObject(DUE_ITEMS_KEY, dueItems);
+      renderDueItems();
+      refreshMonthlyReport();
+      syncToDatabase("vencimientos", "eliminar", { id });
+      showToast("Vencimiento eliminado.");
+    }
+
+    function createEmptyBlock(text) {
+      const empty = document.createElement("div");
+      empty.className = "photo-preview";
+      empty.textContent = text;
+      return empty;
+    }
+
+    function initSignaturePads() {
+      document.querySelectorAll(".signature-pad canvas").forEach((canvas) => {
+        const ctx = canvas.getContext("2d");
+        let drawing = false;
+        const draw = (event) => {
+          if (!drawing) return;
+          const rect = canvas.getBoundingClientRect();
+          const point = event.touches?.[0] || event;
+          const x = (point.clientX - rect.left) * (canvas.width / rect.width);
+          const y = (point.clientY - rect.top) * (canvas.height / rect.height);
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          ctx.strokeStyle = "#111827";
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+        };
+        const start = (event) => {
+          drawing = true;
+          ctx.beginPath();
+          draw(event);
+        };
+        const stop = () => {
+          drawing = false;
+          ctx.beginPath();
+        };
+        canvas.addEventListener("mousedown", start);
+        canvas.addEventListener("mousemove", draw);
+        canvas.addEventListener("mouseup", stop);
+        canvas.addEventListener("mouseleave", stop);
+        canvas.addEventListener("touchstart", (event) => { event.preventDefault(); start(event); }, { passive: false });
+        canvas.addEventListener("touchmove", (event) => { event.preventDefault(); draw(event); }, { passive: false });
+        canvas.addEventListener("touchend", stop);
+      });
+    }
+
+    function clearSignature(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function getSignatureData(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      return canvas ? canvas.toDataURL("image/png") : "";
+    }
+
+    function restoreActiveRole() {
+      const role = localStorage.getItem(ACTIVE_ROLE_KEY) || "Administrador";
+      const select = document.getElementById("activeRole");
+      if (select) select.value = role;
+      renderRoleDescription(role);
+    }
+
+    function saveActiveRole() {
+      const role = document.getElementById("activeRole").value;
+      localStorage.setItem(ACTIVE_ROLE_KEY, role);
+      renderRoleDescription(role);
+      syncToDatabase("roles", "cambiar_rol", { role });
+      showToast(`Rol activo: ${role}`);
+    }
+
+    function renderRoleDescription(role) {
+      const label = document.getElementById("activeRoleLabel");
+      const container = document.getElementById("roleDescription");
+      if (label) label.textContent = role;
+      if (!container) return;
+      const descriptions = {
+        Trabajador: "Acceso recomendado para reportar accidentes iniciales, actos o condiciones inseguras y consultar pausas activas.",
+        Jefe: "Acceso recomendado para revisar reportes de su equipo, proponer planes de acción y firmar seguimientos.",
+        SST: "Acceso recomendado para investigación de accidentes, indicadores, vencimientos, capacitaciones e informes.",
+        Administrador: "Acceso recomendado para configuración, base de datos, QR, documentos, roles y exportaciones generales."
+      };
+      container.innerHTML = `<p>${descriptions[role] || descriptions.Administrador}</p>`;
+    }
+
+    function refreshMonthlyReport() {
+      buildMonthlyReportFilters();
+      renderMonthlyReport();
+    }
+
+    function buildMonthlyReportFilters() {
+      const monthSelect = document.getElementById("monthlyReportMonth");
+      const yearSelect = document.getElementById("monthlyReportYear");
+      if (!monthSelect || !yearSelect) return;
+
+      const selectedMonth = monthSelect.value || String(new Date().getMonth());
+      const selectedYear = yearSelect.value || String(new Date().getFullYear());
+
+      monthSelect.innerHTML = "";
+      monthNames.forEach((month, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = month;
+        monthSelect.appendChild(option);
+      });
+
+      const years = getAvailableReportYears();
+      yearSelect.innerHTML = "";
+      years.forEach((year) => {
+        const option = document.createElement("option");
+        option.value = String(year);
+        option.textContent = String(year);
+        yearSelect.appendChild(option);
+      });
+
+      monthSelect.value = [...monthSelect.options].some((option) => option.value === selectedMonth)
+        ? selectedMonth
+        : String(new Date().getMonth());
+      yearSelect.value = [...yearSelect.options].some((option) => option.value === selectedYear)
+        ? selectedYear
+        : String(years[0] || new Date().getFullYear());
+    }
+
+    function getAvailableReportYears() {
+      const years = new Set([new Date().getFullYear()]);
+      sstRecords.forEach((record) => {
+        if (record.anio) years.add(Number(record.anio));
+      });
+      initialAccidentReports.forEach((report) => {
+        const year = getYearFromDateValue(report.occurrenceDate || report.createdAt);
+        if (year) years.add(year);
+      });
+      unsafeReports.forEach((report) => {
+        const year = getYearFromDateValue(report.createdAt);
+        if (year) years.add(year);
+      });
+      investigations.forEach((item) => {
+        const year = getYearFromDateValue(item.createdAt);
+        if (year) years.add(year);
+      });
+      trainings.forEach((item) => {
+        const year = getYearFromDateValue(item.date || item.createdAt);
+        if (year) years.add(year);
+      });
+      dueItems.forEach((item) => {
+        const year = getYearFromDateValue(item.dueDate || item.createdAt);
+        if (year) years.add(year);
+      });
+      return [...years].sort((a, b) => b - a);
+    }
+
+    function getYearFromDateValue(value) {
+      if (!value) return null;
+      const date = new Date(String(value).includes("T") ? value : `${value}T00:00:00`);
+      return Number.isNaN(date.getTime()) ? null : date.getFullYear();
+    }
+
+    function getMonthFromDateValue(value) {
+      if (!value) return null;
+      const date = new Date(String(value).includes("T") ? value : `${value}T00:00:00`);
+      return Number.isNaN(date.getTime()) ? null : date.getMonth();
+    }
+
+    function getSelectedMonthlyPeriod() {
+      const month = Number(document.getElementById("monthlyReportMonth")?.value ?? new Date().getMonth());
+      const year = Number(document.getElementById("monthlyReportYear")?.value ?? new Date().getFullYear());
+      return { month, year };
+    }
+
+    function getMonthlyData() {
+      const { month, year } = getSelectedMonthlyPeriod();
+      const accidents = sstRecords.filter((record) => Number(record.mes) === month && Number(record.anio) === year);
+      const initialReports = initialAccidentReports.filter((report) =>
+        getMonthFromDateValue(report.occurrenceDate || report.createdAt) === month &&
+        getYearFromDateValue(report.occurrenceDate || report.createdAt) === year
+      );
+      const unsafe = unsafeReports.filter((report) =>
+        getMonthFromDateValue(report.createdAt) === month &&
+        getYearFromDateValue(report.createdAt) === year
+      );
+      const monthInvestigations = investigations.filter((item) =>
+        getMonthFromDateValue(item.createdAt) === month &&
+        getYearFromDateValue(item.createdAt) === year
+      );
+      const monthTrainings = trainings.filter((item) =>
+        getMonthFromDateValue(item.date || item.createdAt) === month &&
+        getYearFromDateValue(item.date || item.createdAt) === year
+      );
+      const openDue = dueItems.filter((item) => item.status !== "Cerrado");
+      const overdue = openDue.filter((item) => dueState(item) === "Vencido");
+      const delayedFollowUps = [
+        ...initialAccidentReports.map((item) => ({ status: item.status, date: item.createdAt || item.occurrenceDate })),
+        ...unsafeReports.map((item) => ({ status: item.status, date: item.createdAt })),
+        ...investigations.map((item) => ({ status: item.status, date: item.createdAt }))
+      ].filter((item) => item.status !== "Cerrado" && daysSince(item.date) > 7);
+      const lostDays = accidents.reduce((total, record) => total + Number(record.diasPerdidos || 0), 0);
+      const bodyCounts = countBy(accidents, "parteCuerpo", true);
+      const factorCounts = countGeneric(accidents, "factorRiesgo");
+      const sedeCounts = countGeneric(accidents, "sede");
+
+      return {
+        month,
+        year,
+        accidents,
+        initialReports,
+        unsafe,
+        investigations: monthInvestigations,
+        trainings: monthTrainings,
+        openDue,
+        overdue,
+        delayedFollowUps,
+        lostDays,
+        topBody: getTopEntry(bodyCounts),
+        topFactor: getTopEntry(factorCounts),
+        topSede: getTopEntry(sedeCounts),
+        bodyCounts,
+        factorCounts,
+        sedeCounts
+      };
+    }
+
+    function countGeneric(records, field) {
+      return records.reduce((accumulator, record) => {
+        const value = String(record[field] || "Sin registrar").trim() || "Sin registrar";
+        accumulator[value] = (accumulator[value] || 0) + 1;
+        return accumulator;
+      }, {});
+    }
+
+    function formatCounts(counts, labelFn = (value) => value) {
+      const entries = Object.entries(counts).filter(([, count]) => count > 0);
+      if (!entries.length) return "sin registros";
+      return entries
+        .sort((a, b) => b[1] - a[1])
+        .map(([key, count]) => `${labelFn(key)} (${count})`)
+        .join(", ");
+    }
+
+    function renderMonthlyReport() {
+      const narrative = document.getElementById("monthlyNarrative");
+      if (!narrative) return;
+
+      const data = getMonthlyData();
+      const periodLabel = `${monthNames[data.month]} ${data.year}`;
+      const totalReports = data.accidents.length + data.initialReports.length + data.unsafe.length + data.investigations.length + data.trainings.length;
+
+      document.getElementById("monthlyPeriodLabel").textContent = periodLabel;
+      document.getElementById("monthlyAccidents").textContent = data.accidents.length;
+      document.getElementById("monthlyLostDays").textContent = data.lostDays;
+      document.getElementById("monthlyInitialReports").textContent = data.initialReports.length;
+      document.getElementById("monthlyUnsafeReports").textContent = data.unsafe.length;
+      document.getElementById("monthlyInvestigations").textContent = data.investigations.length;
+      document.getElementById("monthlyTrainings").textContent = data.trainings.length;
+      document.getElementById("monthlyDueOpen").textContent = data.openDue.length;
+      document.getElementById("monthlyOverdue").textContent = data.overdue.length;
+      document.getElementById("monthlyDelayedFollowUps").textContent = data.delayedFollowUps.length;
+
+      narrative.innerHTML = "";
+      [
+        `Durante ${periodLabel} se consolidaron ${data.accidents.length} accidentes registrados en la base de accidentalidad, con ${data.lostDays} días perdidos asociados al ausentismo.`,
+        data.topBody
+          ? `La parte del cuerpo con mayor frecuencia fue ${bodyPartLabel(data.topBody[0])}, con ${data.topBody[1]} evento(s). La distribución corporal fue: ${formatCounts(data.bodyCounts, bodyPartLabel)}.`
+          : "No se registraron partes del cuerpo afectadas para el periodo seleccionado.",
+        data.topFactor
+          ? `El factor de riesgo más repetido fue ${data.topFactor[0]}, con ${data.topFactor[1]} evento(s). La distribución por factor fue: ${formatCounts(data.factorCounts)}.`
+          : "No hay factores de riesgo registrados para el periodo seleccionado.",
+        data.topSede
+          ? `La sede con mayor registro fue ${data.topSede[0]}, con ${data.topSede[1]} evento(s).`
+          : "No hay sedes registradas para el periodo seleccionado.",
+        `Adicionalmente, el periodo contiene ${data.initialReports.length} reporte(s) inicial(es), ${data.unsafe.length} reporte(s) de actos o condiciones inseguras, ${data.investigations.length} investigación(es) AT y ${data.trainings.length} capacitación(es).`,
+        `El panel de vencimientos presenta ${data.openDue.length} alerta(s) abierta(s), de las cuales ${data.overdue.length} están vencidas. Además, hay ${data.delayedFollowUps.length} seguimiento(s) con más de 7 días sin cierre.`,
+        totalReports
+          ? "Se recomienda revisar los eventos abiertos, priorizar acciones correctivas sobre los factores repetidos y cerrar los reportes preventivos con responsable y fecha de seguimiento."
+          : "No hay registros para este periodo. El informe queda disponible como evidencia de consulta sin eventos cargados."
+      ].forEach((text) => {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = text;
+        narrative.appendChild(paragraph);
+      });
+
+      renderMonthlyDetails(data);
+    }
+
+    function renderMonthlyDetails(data = getMonthlyData()) {
+      const container = document.getElementById("monthlyDetails");
+      if (!container) return;
+
+      container.innerHTML = "";
+
+      const rows = [
+        ["Periodo", `${monthNames[data.month]} ${data.year}`],
+        ["Accidentes registrados", data.accidents.length],
+        ["Días perdidos", data.lostDays],
+        ["Parte del cuerpo principal", data.topBody ? `${bodyPartLabel(data.topBody[0])} (${data.topBody[1]})` : "Sin registrar"],
+        ["Factor de riesgo principal", data.topFactor ? `${data.topFactor[0]} (${data.topFactor[1]})` : "Sin registrar"],
+        ["Sede principal", data.topSede ? `${data.topSede[0]} (${data.topSede[1]})` : "Sin registrar"],
+        ["Reportes iniciales AT", data.initialReports.length],
+        ["Actos y condiciones inseguras", data.unsafe.length],
+        ["Investigaciones AT", data.investigations.length],
+        ["Capacitaciones", data.trainings.length],
+        ["Vencimientos abiertos", data.openDue.length],
+        ["Alertas vencidas", data.overdue.length],
+        ["Seguimientos > 7 días sin cierre", data.delayedFollowUps.length]
+      ];
+
+      rows.forEach(([label, value]) => {
+        const card = document.createElement("article");
+        card.className = "report-card full-width";
+        card.appendChild(createReportLine(label, String(value)));
+        container.appendChild(card);
+      });
+    }
+
+    function getMonthlyReportRows() {
+      const data = getMonthlyData();
+      return [
+        {
+          indicador: "Periodo",
+          valor: `${monthNames[data.month]} ${data.year}`
+        },
+        {
+          indicador: "Accidentes registrados",
+          valor: data.accidents.length
+        },
+        {
+          indicador: "Días perdidos",
+          valor: data.lostDays
+        },
+        {
+          indicador: "Parte del cuerpo principal",
+          valor: data.topBody ? `${bodyPartLabel(data.topBody[0])} (${data.topBody[1]})` : "Sin registrar"
+        },
+        {
+          indicador: "Factor de riesgo principal",
+          valor: data.topFactor ? `${data.topFactor[0]} (${data.topFactor[1]})` : "Sin registrar"
+        },
+        {
+          indicador: "Sede principal",
+          valor: data.topSede ? `${data.topSede[0]} (${data.topSede[1]})` : "Sin registrar"
+        },
+        {
+          indicador: "Reportes iniciales AT",
+          valor: data.initialReports.length
+        },
+        {
+          indicador: "Actos y condiciones inseguras",
+          valor: data.unsafe.length
+        },
+        {
+          indicador: "Investigaciones AT",
+          valor: data.investigations.length
+        },
+        {
+          indicador: "Capacitaciones",
+          valor: data.trainings.length
+        },
+        {
+          indicador: "Vencimientos abiertos",
+          valor: data.openDue.length
+        },
+        {
+          indicador: "Alertas vencidas",
+          valor: data.overdue.length
+        },
+        {
+          indicador: "Seguimientos > 7 días sin cierre",
+          valor: data.delayedFollowUps.length
+        }
+      ];
+    }
+
+    function daysSince(value) {
+      if (!value) return 0;
+      const date = new Date(String(value).includes("T") ? value : `${value}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return 0;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      date.setHours(0, 0, 0, 0);
+      return Math.floor((today - date) / 86400000);
+    }
+
+    function buildMonthFilter() {
+      const select = document.getElementById("monthFilter");
+      select.innerHTML = '<option value="all">Todos los meses</option>';
+      monthNames.forEach((month, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = month;
+        select.appendChild(option);
+      });
+    }
+
+    function buildYearFilter() {
+      const select = document.getElementById("yearFilter");
+      const currentValue = select.value || "all";
+      const years = [...new Set(sstRecords.map((record) => record.anio).filter(Boolean))].sort((a, b) => b - a);
+
+      select.innerHTML = '<option value="all">Todos los años</option>';
+      years.forEach((year) => {
+        const option = document.createElement("option");
+        option.value = String(year);
+        option.textContent = String(year);
+        select.appendChild(option);
+      });
+
+      select.value = [...select.options].some((option) => option.value === currentValue) ? currentValue : "all";
+    }
+
+    function buildDashboardSelectFilters() {
+      buildSelectFilter("sedeFilter", sstRecords.map((record) => record.sede).filter(Boolean), "Todas las sedes");
+      buildSelectFilter("jefeFilter", sstRecords.map((record) => record.jefe).filter(Boolean), "Todos los jefes");
+      buildSelectFilter("factorFilter", sstRecords.map((record) => record.factorRiesgo).filter(Boolean), "Todos los riesgos");
+    }
+
+    function buildSelectFilter(id, values, emptyLabel) {
+      const select = document.getElementById(id);
+      if (!select) return;
+      const currentValue = select.value || "all";
+      const unique = [...new Set(values.map((value) => String(value).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+      select.innerHTML = `<option value="all">${emptyLabel}</option>`;
+      unique.forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+      select.value = [...select.options].some((option) => option.value === currentValue) ? currentValue : "all";
+    }
+
+    function getFilteredRecords() {
+      const monthValue = document.getElementById("monthFilter").value;
+      const yearValue = document.getElementById("yearFilter").value;
+      const sedeValue = document.getElementById("sedeFilter")?.value || "all";
+      const jefeValue = document.getElementById("jefeFilter")?.value || "all";
+      const factorValue = document.getElementById("factorFilter")?.value || "all";
+      const empresaValue = normalizeText(document.getElementById("empresaFilter")?.value || "");
+      const cargoValue = normalizeText(document.getElementById("cargoFilter")?.value || "");
+
+      return sstRecords.filter((record) => {
+        const monthOk = monthValue === "all" || String(record.mes) === monthValue;
+        const yearOk = yearValue === "all" || String(record.anio) === yearValue;
+        const sedeOk = sedeValue === "all" || record.sede === sedeValue;
+        const jefeOk = jefeValue === "all" || record.jefe === jefeValue;
+        const factorOk = factorValue === "all" || record.factorRiesgo === factorValue;
+        const empresaOk = !empresaValue || normalizeText(record.empresa).includes(empresaValue);
+        const cargoOk = !cargoValue || normalizeText(record.cargo).includes(cargoValue);
+        return monthOk && yearOk && sedeOk && jefeOk && factorOk && empresaOk && cargoOk;
+      });
+    }
+
+    function updateDashboard() {
+      buildYearFilter();
+      buildDashboardSelectFilters();
+      const records = getFilteredRecords();
+      updateMetrics(records);
+      updateChart(records);
+      updateBodyMap(records);
+      updateTable(records);
+    }
+
+    function updateMetrics(records) {
+      const totalAccidents = records.length;
+      const daysLost = records.reduce((total, record) => total + Number(record.diasPerdidos || 0), 0);
+      const bodyCounts = countBy(records, "parteCuerpo", true);
+      const topBody = getTopEntry(bodyCounts);
+
+      document.getElementById("statAccidentes").textContent = totalAccidents;
+      document.getElementById("statDias").textContent = daysLost;
+      document.getElementById("statAccidentesNote").textContent =
+        totalAccidents === 1 ? "1 registro filtrado" : `${totalAccidents} registros filtrados`;
+      document.getElementById("statPartePrincipal").textContent = topBody ? topBody[1] : "--";
+      document.getElementById("statParteNote").textContent = topBody
+        ? `${bodyPartLabel(topBody[0])} (${topBody[1]} eventos)`
+        : "Sin eventos asociados";
+    }
+
+    function updateChart(records) {
+      const ctx = document.getElementById("graficoMes").getContext("2d");
+      const monthValue = document.getElementById("monthFilter").value;
+      const isSpecificMonth = monthValue !== "all";
+      const labels = isSpecificMonth
+        ? ["Semana 1", "Semana 2", "Semana 3", "Semana 4", "Semana 5"]
+        : monthNames;
+      const values = isSpecificMonth ? countByWeek(records) : countByMonth(records);
+      const css = getComputedStyle(document.body);
+
+      document.getElementById("chartLabel").textContent = isSpecificMonth
+        ? monthNames[Number(monthValue)]
+        : "Vista anual";
+
+      if (chart) chart.destroy();
+
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Accidentes",
+            data: values,
+            borderColor: css.getPropertyValue("--brand").trim(),
+            backgroundColor: "rgba(215, 25, 32, 0.12)",
+            pointBackgroundColor: css.getPropertyValue("--brand").trim(),
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            borderWidth: 3,
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: css.getPropertyValue("--muted").trim(),
+                font: { weight: "bold" }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: css.getPropertyValue("--border").trim() },
+              ticks: { color: css.getPropertyValue("--muted").trim() }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1, color: css.getPropertyValue("--muted").trim() },
+              grid: { color: css.getPropertyValue("--border").trim() }
+            }
+          }
+        }
+      });
+    }
+
+    function countByWeek(records) {
+      const weeks = [0, 0, 0, 0, 0];
+      records.forEach((record) => {
+        const day = record.dayNumber || 1;
+        const index = Math.min(4, Math.max(0, Math.ceil(day / 7) - 1));
+        weeks[index] += 1;
+      });
+      return weeks;
+    }
+
+    function countByMonth(records) {
+      const months = new Array(12).fill(0);
+      records.forEach((record) => {
+        if (Number.isInteger(record.mes) && record.mes >= 0 && record.mes <= 11) {
+          months[record.mes] += 1;
+        }
+      });
+      return months;
+    }
+
+    function countBy(records, field, includeOther = false) {
+      return records.reduce((accumulator, record) => {
+        const value = record[field];
+        if (!value) return accumulator;
+        if (!includeOther && value === "otro") return accumulator;
+        accumulator[value] = (accumulator[value] || 0) + 1;
+        return accumulator;
+      }, {});
+    }
+
+    function getTopEntry(counts) {
+      const entries = Object.entries(counts).filter(([, count]) => count > 0);
+      if (!entries.length) return null;
+      return entries.sort((a, b) => b[1] - a[1])[0];
+    }
+
+    function updateBodyMap(records) {
+      const counts = countBy(records, "parteCuerpo", true);
+      const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+
+      document.getElementById("bodyMapTotal").textContent = total === 1 ? "1 evento" : `${total} eventos`;
+
+      document.querySelectorAll("[data-body-part]").forEach((element) => {
+        const part = element.dataset.bodyPart;
+        const count = counts[part] || 0;
+        element.classList.toggle("has-events", count > 0);
+        element.setAttribute("aria-label", `${bodyPartLabel(part)}: ${count} eventos`);
+      });
+
+      document.querySelectorAll("[data-body-badge]").forEach((badge) => {
+        const part = badge.dataset.bodyBadge;
+        const count = counts[part] || 0;
+        badge.classList.toggle("hidden", count === 0);
+        const text = badge.querySelector("text");
+        if (text) text.textContent = count;
+      });
+
+      renderBodyList(counts);
+    }
+
+    function renderBodyList(counts) {
+      const container = document.getElementById("bodyList");
+      container.innerHTML = "";
+
+      const rows = Object.entries(counts)
+        .filter(([, count]) => count > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      if (!rows.length) {
+        const empty = document.createElement("div");
+        empty.className = "body-list-row";
+        empty.innerHTML = "<span>Sin partes registradas</span><span class='body-list-count'>0</span>";
+        container.appendChild(empty);
+        return;
+      }
+
+      rows.forEach(([part, count]) => {
+        const row = document.createElement("div");
+        row.className = "body-list-row";
+
+        const label = document.createElement("span");
+        label.textContent = bodyPartLabel(part);
+
+        const badge = document.createElement("span");
+        badge.className = "body-list-count";
+        badge.textContent = count;
+
+        row.append(label, badge);
+        container.appendChild(row);
+      });
+    }
+
+    function updateTable(records) {
+      const tbody = document.getElementById("recordsTable");
+      const tableCount = document.getElementById("tableCount");
+      tbody.innerHTML = "";
+      tableCount.textContent = records.length === 1 ? "1 registro" : `${records.length} registros`;
+
+      if (!records.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 12;
+        cell.className = "empty-cell";
+        cell.textContent = "La tabla aparecerá aquí cuando cargues una base con datos.";
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+      }
+
+      records.forEach((record) => {
+        const row = document.createElement("tr");
+        const values = [
+          Number.isInteger(record.mes) ? monthNames[record.mes] : "",
+          record.anio,
+          record.empresa,
+          record.nombre,
+          record.identificacion,
+          record.cargo,
+          record.diaAccidente,
+          record.diasPerdidos,
+          record.jefe,
+          record.sede,
+          record.factorRiesgo,
+          record.parteCuerpoRaw || bodyPartLabel(record.parteCuerpo)
+        ];
+
+        values.forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value ?? "";
+          row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+      });
+    }
+
+    function downloadTemplate() {
+      const headers = [
+        "Mes",
+        "Año",
+        "Empresa",
+        "Nombre",
+        "Identificación",
+        "Cargo",
+        "Día del accidente",
+        "Días perdidos",
+        "Jefe",
+        "Sede",
+        "Factor de riesgo",
+        "Parte del cuerpo"
+      ];
+      const csv = `\uFEFF${headers.join(";")}\n`;
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "plantilla_sst_accidentalidad.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function getActiveSection() {
+      return document.querySelector(".section.active-section") || document.getElementById("dashboard");
+    }
+
+    function exportCurrentSectionExcel() {
+      const activeId = getActiveSection()?.id || "dashboard";
+      const exportData = getSectionExportData(activeId);
+      const rows = exportData.rows.length ? exportData.rows : [{ mensaje: "Sin registros para exportar" }];
+      downloadWorkbook(rows, exportData.sheetName, exportData.filename);
+    }
+
+    function getSectionExportData(sectionId) {
+      const today = new Date().toISOString().slice(0, 10);
+      const map = {
+        dashboard: {
+          rows: formatAccidentRows(getFilteredRecords()),
+          sheetName: "Accidentalidad",
+          filename: `accidentalidad_${today}.xlsx`
+        },
+        reporteInicial: {
+          rows: formatInitialRows(initialAccidentReports),
+          sheetName: "Reporte Inicial AT",
+          filename: `reporte_inicial_at_${today}.xlsx`
+        },
+        normativa: {
+          rows: getLegalDocsForExport(),
+          sheetName: "Documentos Legales",
+          filename: `documentos_legales_${today}.xlsx`
+        },
+        medicina: {
+          rows: [
+            { programa: "PVE Biomecánico", descripcion: "Cargue, descargue, manipulación manual de cargas y posturas prolongadas." },
+            { programa: "PVE Psicosocial", descripcion: "Fatiga, presión operativa, pausas activas y acompañamiento psicosocial." },
+            { programa: "PVE Seguridad Vial", descripcion: "Conducción segura, descanso, inspección preoperacional y actos inseguros." },
+            { programa: "PVE Auditivo y Visual", descripcion: "Ruido, iluminación, agudeza visual y condiciones de trabajo." }
+          ].concat(readStoredObject(CUSTOM_PVE_KEY, []).map((item) => ({ programa: item.title, descripcion: item.description, link: item.link }))),
+          sheetName: "Medicina Preventiva",
+          filename: `medicina_preventiva_${today}.xlsx`
+        },
+        pausas: {
+          rows: getPauseCardsForExport(),
+          sheetName: "Pausas Activas",
+          filename: `pausas_activas_${today}.xlsx`
+        },
+        reportes: {
+          rows: formatUnsafeRows(unsafeReports),
+          sheetName: "Actos Condiciones",
+          filename: `actos_condiciones_${today}.xlsx`
+        },
+        investigacion: {
+          rows: investigations.map((item) => ({
+            Caso: item.caseName,
+            Riesgo: item.riskLevel,
+            Estado: item.status,
+            "Causas inmediatas": item.immediateCauses,
+            "Causas básicas": item.basicCauses,
+            "Acciones correctivas": item.actions,
+            Responsable: item.responsible,
+            "Fecha compromiso": item.dueDate,
+            "Fecha cierre": item.closeDate
+          })),
+          sheetName: "Investigacion AT",
+          filename: `investigacion_at_${today}.xlsx`
+        },
+        capacitaciones: {
+          rows: trainings.map((item) => ({
+            Fecha: item.date,
+            Tema: item.topic,
+            Facilitador: item.instructor,
+            Asistentes: item.attendees,
+            Evidencias: item.evidence?.length || 0
+          })),
+          sheetName: "Capacitaciones",
+          filename: `capacitaciones_sst_${today}.xlsx`
+        },
+        vencimientos: {
+          rows: dueItems.map((item) => ({
+            Tipo: item.type,
+            Descripción: item.description,
+            Responsable: item.responsible,
+            "Fecha vencimiento": item.dueDate,
+            Estado: item.status,
+            Alerta: dueState(item)
+          })),
+          sheetName: "Vencimientos",
+          filename: `vencimientos_sst_${today}.xlsx`
+        },
+        roles: {
+          rows: [
+            { Rol: "Trabajador", Descripción: "Reportar accidentes iniciales, actos o condiciones inseguras y consultar pausas." },
+            { Rol: "Jefe", Descripción: "Acompañar reportes, firmar, proponer planes de acción y hacer seguimiento." },
+            { Rol: "SST", Descripción: "Investigar accidentes, gestionar vencimientos, capacitaciones e informes." },
+            { Rol: "Administrador", Descripción: "Configurar base de datos, QR, documentos y exportaciones." }
+          ],
+          sheetName: "Roles",
+          filename: `roles_sst_${today}.xlsx`
+        },
+        informeMensual: {
+          rows: getMonthlyReportRows(),
+          sheetName: "Informe Mensual",
+          filename: `informe_mensual_sst_${today}.xlsx`
+        },
+        configuracion: {
+          rows: [
+            { parametro: "URL Google Apps Script", valor: localStorage.getItem(DATABASE_ENDPOINT_KEY) || "" },
+            { parametro: "URL pública aplicativo", valor: localStorage.getItem(PUBLIC_APP_URL_KEY) || window.location.href }
+          ],
+          sheetName: "Configuracion",
+          filename: `configuracion_sst_${today}.xlsx`
+        },
+        contactos: {
+          rows: [
+            { tipo: "Líder SST", nombre: "Oscar Robayo", contacto: "Ext: 401" },
+            { tipo: "Analista SST", nombre: "Aledia Sanchez", contacto: "Ext: 402" },
+            { tipo: "Analista Gestión Humana", nombre: "Hanna Ochica", contacto: "Ext: 501" },
+            { tipo: "Emergencias", nombre: "Línea nacional", contacto: "123" },
+            { tipo: "ARL", nombre: "Reporte AT", contacto: "Línea ARL" },
+            { tipo: "Brigada", nombre: "Primer respondiente", contacto: "Radio interno" }
+          ],
+          sheetName: "Contactos",
+          filename: `contactos_sst_${today}.xlsx`
+        },
+        chatbot: {
+          rows: assistantAnswers.map((item) => ({
+            pregunta: item.question,
+            respuesta: stripHtml(item.answer)
+          })),
+          sheetName: "Asistente SST",
+          filename: `asistente_sst_${today}.xlsx`
+        }
+      };
+
+      return map[sectionId] || map.dashboard;
+    }
+
+    function formatAccidentRows(records) {
+      return records.map((record) => ({
+        Mes: Number.isInteger(record.mes) ? monthNames[record.mes] : "",
+        Año: record.anio,
+        Empresa: record.empresa,
+        Nombre: record.nombre,
+        Identificación: record.identificacion,
+        Cargo: record.cargo,
+        "Día del accidente": record.diaAccidente,
+        "Días perdidos": record.diasPerdidos,
+        Jefe: record.jefe,
+        Sede: record.sede,
+        "Factor de riesgo": record.factorRiesgo,
+        "Parte del cuerpo": record.parteCuerpoRaw || bodyPartLabel(record.parteCuerpo)
+      }));
+    }
+
+    function formatInitialRows(records) {
+      return records.map((report) => ({
+        "Fecha registro": formatDateTime(report.createdAt),
+        Empresa: report.company,
+        "Nombre completo": report.fullName,
+        Documento: report.document,
+        "Expedición cédula": report.documentPlace,
+        Cargo: report.position,
+        Antigüedad: report.tenure,
+        "Fecha ocurrencia": report.occurrenceDate,
+        "Hora ocurrencia": report.occurrenceTime,
+        "Lugar ocurrencia": report.occurrencePlace,
+        "Fecha reporte": report.reportDate,
+        Tarea: report.task,
+        Celular: report.phone,
+        Dirección: report.address,
+        Horario: report.workSchedule,
+        Riesgo: report.riskLevel,
+        Estado: report.status,
+        "Responsable cierre": report.closeResponsible,
+        "Fecha cierre": report.closeDate,
+        "Plan de acción": report.actionPlan,
+        Firma: report.signature ? "Sí" : "No"
+      }));
+    }
+
+    function formatUnsafeRows(records) {
+      return records.map((report) => ({
+        "Fecha registro": formatDateTime(report.createdAt),
+        "Persona que registra": report.person,
+        "Tipo de reporte": report.type,
+        Descripción: report.description,
+        "Mejora propuesta": report.improvement,
+        Riesgo: report.riskLevel,
+        Estado: report.status,
+        "Responsable cierre": report.closeResponsible,
+        "Fecha cierre": report.closeDate,
+        "Plan de acción": report.actionPlan,
+        Evidencias: report.photos?.length || (report.photo ? 1 : 0),
+        Firma: report.signature ? "Sí" : "No"
+      }));
+    }
+
+    function stripHtml(value) {
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = value || "";
+      return wrapper.textContent || wrapper.innerText || "";
+    }
+
+    function downloadWorkbook(rows, sheetName, filename) {
+      if (window.XLSX) {
+        const workbook = XLSX.utils.book_new();
+        const worksheet = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(workbook, worksheet, sheetName.slice(0, 31));
+        XLSX.writeFile(workbook, filename);
+        showToast("Excel generado.");
+        return;
+      }
+
+      downloadTextFile(filename.replace(/\.xlsx$/i, ".csv"), rowsToCsv(rows), "text/csv;charset=utf-8");
+      showToast("CSV generado porque Excel no cargó.");
+    }
+
+    function rowsToCsv(rows) {
+      const headers = Object.keys(rows[0] || { mensaje: "" });
+      const escape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+      return `\uFEFF${headers.join(";")}\n${rows.map((row) => headers.map((header) => escape(row[header])).join(";")).join("\n")}`;
+    }
+
+    function showSection(id) {
+      document.querySelectorAll(".section").forEach((section) => {
+        section.classList.remove("active-section");
+        section.classList.add("hidden");
+      });
+
+      const target = document.getElementById(id);
+      target.classList.remove("hidden");
+      target.classList.add("active-section");
+
+      document.querySelectorAll(".sidebar-btn").forEach((button) => {
+        button.classList.toggle("active-nav", button.dataset.nav === id);
+      });
+
+      document.getElementById("sectionTitle").textContent = target.dataset.title || "SST Operativo";
+      document.getElementById("dashboardFilters").classList.toggle("hidden", id !== "dashboard");
+      if (id === "informeMensual") refreshMonthlyReport();
+      if (id === "configuracion") restoreSystemConfig();
+    }
+
+    function openAssistantSection() {
+      showSection("chatbot");
+      toggleChat(true);
+    }
+
+    function renderAssistantQuestions() {
+      const sectionContainer = document.getElementById("assistantQuestions");
+      const chatContainer = document.getElementById("chatQuickQuestions");
+      sectionContainer.innerHTML = "";
+      chatContainer.innerHTML = "";
+
+      assistantAnswers.forEach((item, index) => {
+        const sectionButton = createQuestionButton(item.question, index);
+        const chatButton = createQuestionButton(item.question, index);
+        sectionContainer.appendChild(sectionButton);
+        chatContainer.appendChild(chatButton);
+      });
+    }
+
+    function createQuestionButton(question, index) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "question-btn";
+      button.textContent = question;
+      button.onclick = () => askAssistant(index);
+      return button;
+    }
+
+    function toggleChat(forceOpen) {
+      const panel = document.getElementById("chatPanel");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !shouldOpen);
+
+      if (shouldOpen && !chatStarted) {
+        addChatBubble("bot", "Hola, soy Tu Asistente Virtual SST. Selecciona una pregunta para continuar.");
+        chatStarted = true;
+      }
+    }
+
+    function askAssistant(index) {
+      const item = assistantAnswers[index];
+      toggleChat(true);
+      addChatBubble("user", item.question);
+      window.setTimeout(() => addChatBubble("bot", item.answer), 250);
+    }
+
+    function addChatBubble(type, html) {
+      const box = document.getElementById("chatBox");
+      const bubble = document.createElement("div");
+      bubble.className = `bubble ${type}`;
+      bubble.innerHTML = html;
+      box.appendChild(bubble);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleTheme() {
+      const nextTheme = document.body.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(nextTheme);
+      localStorage.setItem(THEME_KEY, nextTheme);
+      updateChart(getFilteredRecords());
+    }
+
+    function restoreTheme() {
+      setTheme(localStorage.getItem(THEME_KEY) || "light");
+    }
+
+    function setTheme(theme) {
+      document.body.dataset.theme = theme;
+      const icon = document.querySelector("#themeToggle i");
+      icon.className = theme === "dark" ? "fas fa-sun" : "fas fa-moon";
+    }
+
+    async function exportPDF(event) {
+      if (!window.html2canvas || !window.jspdf) {
+        showToast("No se pudo cargar el exportador PDF. Revisa la conexión a internet.");
+        return;
+      }
+
+      const button = event?.currentTarget;
+      const previousHtml = button ? button.innerHTML : "";
+      if (button) {
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exportando';
+      }
+
+      try {
+        document.body.classList.add("pdf-mode");
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        const report = getActiveSection() || document.getElementById("reportArea");
+        const canvas = await html2canvas(report, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: getComputedStyle(document.body).getPropertyValue("--bg").trim(),
+          width: report.scrollWidth,
+          height: report.scrollHeight,
+          windowWidth: report.scrollWidth,
+          windowHeight: report.scrollHeight
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF("p", "mm", "a4");
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        const imgData = canvas.toDataURL("image/png");
+
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        const activeId = report.id || "reporte";
+        const today = new Date().toISOString().slice(0, 10);
+        pdf.save(`reporte_sst_${activeId}_${today}.pdf`);
+        showToast("PDF generado.");
+      } catch (error) {
+        console.error(error);
+        showToast("No se pudo generar el PDF.");
+      } finally {
+        document.body.classList.remove("pdf-mode");
+        if (button) {
+          button.disabled = false;
+          button.innerHTML = previousHtml;
+        }
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+  </script>
+</body>
+</html>
